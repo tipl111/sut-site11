@@ -950,6 +950,52 @@ table.sut-table {
   .stat-tiles { grid-template-columns: 1fr 1fr; }
 }
 
+/* ---------- Вкладка «База данных» ---------- */
+.db-status {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f4f7fa;
+  border: 1px solid #e3e9ef;
+  font-size: 14.5px;
+}
+.db-status .db-line { display: flex; align-items: center; gap: 10px; }
+.db-status .db-sub { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.db-dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  flex: 0 0 11px; background: #9aa7b4;
+}
+.db-dot.db-ok { background: #1f9d55; box-shadow: 0 0 0 4px rgba(31,157,85,.15); }
+.db-dot.db-err { background: var(--red); box-shadow: 0 0 0 4px rgba(214,54,54,.15); }
+.db-dot.db-off { background: #9aa7b4; }
+.db-form { max-width: 640px; }
+.db-check {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 14px; color: var(--ink, #22303c); margin: 6px 0 14px;
+  cursor: pointer;
+}
+.db-check input { width: auto; }
+.db-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.db-actions .btn { padding: 9px 18px; font-size: 14.5px; }
+.db-msg {
+  display: none; margin-top: 12px;
+  padding: 10px 13px; border-radius: 8px;
+  font-size: 14px; background: #eef4f9; color: var(--ink, #22303c);
+}
+.db-msg.visible { display: block; }
+.db-msg.error { background: #fdeeee; color: var(--red); }
+.db-hint p {
+  font-size: 14px; color: var(--muted);
+  margin: 0 0 9px; line-height: 1.55;
+}
+.db-hint code {
+  background: #eef4f9; border-radius: 4px; padding: 1px 6px; font-size: 13px;
+}
+.code-box {
+  width: 100%; font-family: 'Courier New', monospace; font-size: 12.5px;
+  border: 1px solid #d7dfe8; border-radius: 8px; padding: 10px 12px;
+  margin-top: 10px; resize: vertical; color: #22303c;
+}
+
 
 /* ---------- Режимы одного файла ---------- */
 #adminView { display: none; }
@@ -1227,6 +1273,7 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
       <li><button id="m-sched">&#9711; Расписание</button></li>
       <li><button id="m-news">&#9997; Новости</button></li>
       <li><button id="m-log">&#8986; Журнал изменений</button></li>
+      <li><button id="m-db">&#9740; База данных</button></li>
       <li><button id="m-logout" style="color:#ffb3b3">&#8689; Выйти</button></li>
     </ul>
   </aside>
@@ -1328,6 +1375,57 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
         <div class="panel-head"><h3>Обслуживание</h3></div>
         <p style="font-size:14px;color:var(--muted);margin-bottom:12px">Сброс контента возвращает демонстрационные данные (новости, расписание, заявки, журнал). Текущие изменения будут удалены.</p>
         <button class="mini-btn danger" id="resetData">Сбросить к демо-данным</button>
+      </div>
+    </section>
+
+    <!-- База данных -->
+    <section id="p-db" hidden>
+      <h2>База данных</h2>
+      <p class="page-sub">Подключение облачного хранилища: данные сайта, заявки и журнал сохраняются в общей базе и доступны с любого устройства. Без подключения сайт работает в локальном режиме браузера.</p>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Состояние подключения</h3></div>
+        <div id="dbStatus" class="db-status">Облачная база данных не настроена</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Параметры подключения</h3></div>
+        <div class="db-form">
+          <div class="field">
+            <label>Провайдер</label>
+            <select id="dbProvider">
+              <option value="supabase">Supabase — облачный PostgreSQL (рекомендуется)</option>
+              <option value="jsonbin">JSONBin — простое JSON-хранилище</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="dbUrlLabel">Адрес проекта (URL)</label>
+            <input type="text" id="dbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+          </div>
+          <div class="field">
+            <label id="dbKeyLabel">Anon-ключ (публичный)</label>
+            <input type="text" id="dbKey" placeholder="eyJhbGciOiJIUzI1..." autocomplete="off">
+          </div>
+          <label class="db-check"><input type="checkbox" id="dbAutosync" checked> Автосинхронизация — загрузка при открытии сайта и выгрузка после каждого изменения</label>
+          <div class="db-actions">
+            <button class="btn btn-primary" id="dbConnect">Сохранить и подключить</button>
+            <button class="mini-btn" id="dbPull">Загрузить из облака</button>
+            <button class="mini-btn" id="dbPush">Выгрузить в облако</button>
+            <button class="mini-btn danger" id="dbDisconnect">Отключить</button>
+            <button class="mini-btn" id="dbEmbed">Код для встраивания</button>
+          </div>
+          <div id="dbMsg" class="db-msg"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Как подключить базу данных</h3></div>
+        <div class="db-hint">
+          <p>1. Создайте бесплатный проект на supabase.com. В разделе SQL → New query вставьте схему из файла «СЮТ_БД_supabase.sql» и выполните её (Run). В Authentication → Users создайте пользователя admin@lensut.ru с паролем sut2026 — под ним панель входит в базу.</p>
+          <p>2. В Settings → API скопируйте адрес проекта и anon-ключ, вставьте их выше и нажмите «Сохранить и подключить».</p>
+          <p>3. Чтобы база работала у всех посетителей сайта (например, на GitHub Pages), нажмите «Код для встраивания» и добавьте полученную строку в файл сайта перед подключением cloud.js, затем перезалейте файл на хостинг.</p>
+          <p>Пошаговая инструкция — в файле «ИНСТРУКЦИЯ_База_данных.txt».</p>
+        </div>
       </div>
     </section>
 
@@ -1500,12 +1598,22 @@ const SUT = (function () {
     }
   }
 
-  function save(data) {
+  function save(data, opts) {
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    /* облачная синхронизация (cloud.js); fromCloud — данные пришли из БД,
+       повторная выгрузка не нужна */
+    if (!(opts && opts.fromCloud) && SUT.cloud) {
+      SUT.cloud.schedulePush();
+    }
+  }
+
+  function genLogId() {
+    return 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
 
   function addLog(data, action, user) {
     data.log.unshift({
+      id: genLogId(),
       time: new Date().toISOString(),
       user: user || 'admin',
       action: action
@@ -1532,6 +1640,8 @@ const SUT = (function () {
       data.applications.unshift(app);
       addLog(data, 'Принята заявка № ' + app.id + ' — ' + app.child + ' (' + ((this.dirById(app.dir) || {}).title || '') + ')', 'site');
       save(data);
+      /* точечная отправка заявки в облачную БД (см. cloud.js) */
+      if (SUT.cloud) SUT.cloud.appAdded(app);
       return app;
     },
     setApplicationStatus: function (id, status) {
@@ -1611,7 +1721,9 @@ const SUT = (function () {
       save(data);
     },
     resetAll: function () {
-      return seed();
+      const data = seed();
+      save(data);
+      return data;
     },
 
     /* авторизация (демо) */
@@ -1644,6 +1756,601 @@ const SUT = (function () {
         return s.user;
       } catch (e) { return null; }
     }
+  };
+})();
+
+</script>
+<script>
+/* ============================================================
+   cloud.js — слой облачной базы данных сайта СЮТ.
+   Провайдеры: Supabase (PostgreSQL через REST + RLS) и JSONBin
+   (документ-хранилище). localStorage остаётся офлайн-режимом и
+   кэшем: сайт работает даже без сети («local-first»).
+
+   Настройки подключения задаются в панели администратора
+   (вкладка «База данных») и сохраняются в localStorage
+   (ключ sut_cloud_v1). Чтобы облако работало у ВСЕХ посетителей
+   (например, на GitHub Pages), дефолтные настройки можно вшить
+   в файл сайта до подключения cloud.js — однострочным скриптом,
+   который формирует кнопка «Код для встраивания» (не вставляйте
+   в комментарии HTML-теги script: они обрывают блок скрипта
+   в однофайловой версии). Точный вид строки смотрите в функции
+   embedSnippet ниже.
+
+   Ключи: sut_cloud_v1 (настройки), sut_cloud_auth_v1 (сессия Supabase).
+   ============================================================ */
+
+window.SUT_CLOUD_DEFAULT = window.SUT_CLOUD_DEFAULT || {
+  enabled: false,
+  provider: 'supabase',
+  url: '',
+  key: ''
+};
+
+SUT.cloud = (function () {
+  'use strict';
+
+  const CFG_KEY = 'sut_cloud_v1';
+  const AUTH_KEY = 'sut_cloud_auth_v1';
+  const PUSH_DELAY = 1200;
+  const TIMEOUT = 10000;
+
+  let cfg = loadCfg();
+  let state = {
+    status: 'off',        /* off | ok | error */
+    authed: false,        /* для Supabase: есть сессия авторизации */
+    lastSync: null,
+    version: null,
+    error: ''
+  };
+  let listeners = [];
+  let pushTimer = null;
+  let busy = false;
+  let lastPushed = {};   /* снимки таблиц для «дirty»-проверки */
+
+  /* ---------- настройки ---------- */
+  function loadCfg() {
+    try {
+      const raw = localStorage.getItem(CFG_KEY);
+      if (raw) return Object.assign({}, window.SUT_CLOUD_DEFAULT, JSON.parse(raw));
+    } catch (e) { /* повреждённые настройки игнорируем */ }
+    return Object.assign({}, window.SUT_CLOUD_DEFAULT);
+  }
+  function saveCfg() {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) { /* нет места */ }
+  }
+  function enabled() {
+    return !!(cfg.enabled && cfg.url && cfg.key);
+  }
+
+  /* ---------- события для перерисовки ---------- */
+  function onData(fn) { listeners.push(fn); }
+  function emit(reason) {
+    listeners.forEach(function (fn) {
+      try { fn(reason); } catch (e) { /* обработчик не должен ронять синхронизацию */ }
+    });
+  }
+  function setError(msg) {
+    state.status = 'error';
+    state.error = msg;
+    emit('status');
+  }
+
+  /* ---------- HTTP с таймаутом ---------- */
+  function api(url, opts) {
+    opts = opts || {};
+    try { if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(TIMEOUT); } catch (e) { /* без таймаута */ }
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (t) {
+        let json = null;
+        try { json = t ? JSON.parse(t) : null; } catch (e) { json = null; }
+        return { ok: r.ok, status: r.status, json: json, text: t };
+      });
+    }).catch(function (e) {
+      return { ok: false, status: 0, json: null, text: '', err: (e && e.message) || 'сеть недоступна' };
+    });
+  }
+
+  /* ==================== Supabase (PostgreSQL REST) ==================== */
+  function sbHeaders(auth) {
+    const h = {
+      'apikey': cfg.key,
+      'Authorization': 'Bearer ' + (auth && sessionToken() ? sessionToken() : cfg.key),
+      'Content-Type': 'application/json'
+    };
+    return h;
+  }
+  function sbUpsertHeaders() {
+    const h = sbHeaders(true);
+    h['Prefer'] = 'resolution=merge-duplicates,return=minimal';
+    return h;
+  }
+  function sbInsertHeaders() {
+    const h = sbHeaders(true);
+    h['Prefer'] = 'return=representation';
+    return h;
+  }
+
+  /* --- сессия Supabase Auth --- */
+  function getSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s.access_token) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function sessionToken() {
+    const s = getSession();
+    return s ? s.access_token : null;
+  }
+  function sessionFresh() {
+    const s = getSession();
+    return !!(s && s.expires_at && s.expires_at - Date.now() > 60000);
+  }
+  function storeSession(j) {
+    if (!j || !j.access_token) return;
+    localStorage.setItem(AUTH_KEY, JSON.stringify({
+      access_token: j.access_token,
+      refresh_token: j.refresh_token || '',
+      expires_at: Date.now() + (j.expires_in || 3600) * 1000
+    }));
+    state.authed = true;
+  }
+  function clearSession() {
+    localStorage.removeItem(AUTH_KEY);
+    state.authed = false;
+  }
+  async function sbSignIn(email, password) {
+    const r = await api(cfg.url + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'apikey': cfg.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    });
+    if (r.ok && r.json && r.json.access_token) {
+      storeSession(r.json);
+      return true;
+    }
+    clearSession();
+    state.error = 'БД: вход не выполнен (' + (r.status || 'нет связи') +
+      '). Создайте пользователя ' + email + ' в Supabase Authentication.';
+    return false;
+  }
+  async function sbRestoreSession() {
+    if (sessionFresh()) { state.authed = true; return true; }
+    const s = getSession();
+    if (!s || !s.refresh_token) { clearSession(); return false; }
+    const r = await api(cfg.url + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'apikey': cfg.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    });
+    if (r.ok && r.json && r.json.access_token) { storeSession(r.json); return true; }
+    clearSession();
+    return false;
+  }
+
+  /* --- мапперы строк таблиц --- */
+  function appToRow(a, pos) {
+    return { id: a.id, child: a.child, age: a.age, dir: a.dir, parent: a.parent,
+      phone: a.phone, email: a.email, comment: a.comment || '', status: a.status,
+      created: a.created, pos: pos };
+  }
+  function rowToApp(r) {
+    return { id: Number(r.id), child: r.child, age: Number(r.age), dir: r.dir,
+      parent: r.parent, phone: r.phone, email: r.email, comment: r.comment || '',
+      status: r.status, created: r.created };
+  }
+  function lesToRow(s, pos) {
+    return { id: s.id, day: s.day, time: s.time, dir: s.dir, room: s.room,
+      teacher: s.teacher, pos: pos };
+  }
+  function rowToLes(r) {
+    return { id: r.id, day: r.day, time: r.time, dir: r.dir, room: r.room, teacher: r.teacher };
+  }
+  function newsToRow(n, pos) {
+    return { id: n.id, date: n.date, title: n.title, text: n.text,
+      published: !!n.published, pos: pos };
+  }
+  function rowToNews(r) {
+    return { id: r.id, date: r.date, title: r.title, text: r.text, published: !!r.published };
+  }
+  function logId(l, pos) {
+    return l.id || ('S' + pos + '-' + l.time);
+  }
+  function logToRow(l, pos) {
+    return { id: logId(l, pos), time: l.time, who: l.user, action: l.action, pos: pos };
+  }
+  function rowToLog(r) {
+    return { id: r.id, time: r.time, user: r.who || 'admin', action: r.action };
+  }
+  function metaToRow(d) {
+    return { id: 'sut',
+      next_app_id: d.nextAppId || 1,
+      next_news_id: d.nextNewsId || 1,
+      next_schedule_id: d.nextScheduleId || 1,
+      version: (state.version || 0) + 1,
+      updated_at: new Date().toISOString() };
+  }
+
+  /* --- чтение таблицы --- */
+  async function sbSelect(table, auth) {
+    return api(cfg.url + '/rest/v1/' + table + '?select=*&order=pos.asc', {
+      headers: sbHeaders(auth)
+    });
+  }
+
+  /* --- полная замена таблицы: upsert + удаление отсутствующих --- */
+  async function sbReplace(table, pk, rows, numericPk) {
+    if (rows.length) {
+      const up = await api(cfg.url + '/rest/v1/' + table + '?on_conflict=' + pk, {
+        method: 'POST', headers: sbUpsertHeaders(), body: JSON.stringify(rows)
+      });
+      if (!up.ok) return up;
+    }
+    const list = await api(cfg.url + '/rest/v1/' + table + '?select=' + pk, {
+      headers: sbHeaders(true)
+    });
+    if (!list.ok) return list;
+    const keep = {};
+    rows.forEach(function (r) { keep[r[pk]] = 1; });
+    const missing = (list.json || []).map(function (x) { return x[pk]; })
+      .filter(function (id) { return !keep[id]; });
+    if (!missing.length) return { ok: true };
+    const q = missing.map(function (id) { return numericPk ? String(id) : "'" + id + "'"; }).join(',');
+    return api(cfg.url + '/rest/v1/' + table + '?' + pk + '=in.(' + q + ')', {
+      method: 'DELETE', headers: sbHeaders(true)
+    });
+  }
+
+  /* --- загрузка из облака --- */
+  function toArray(json, toLocal) {
+    return Array.isArray(json) ? json.map(toLocal) : [];
+  }
+
+  async function sbPull(scope) {
+    const authed = state.authed;
+    const data = SUT.load();
+
+    /* публичная часть (анонимно): расписание и опубликованные новости.
+       Заявки и журнал анонимно не читаются — персональные данные защищены. */
+    const rSched = await sbSelect('schedule', authed);
+    if (!rSched.ok) return fail('Не удалось прочитать расписание (' + (rSched.status || 'сеть') + ')');
+    const rNews = await sbSelect('news', authed);
+    if (!rNews.ok) return fail('Не удалось прочитать новости (' + (rNews.status || 'сеть') + ')');
+
+    const schedRows = toArray(rSched.json, rowToLes);
+    const newsRows = toArray(rNews.json, rowToNews);
+    if (!schedRows.length && rSched.json && rSched.json.length) return fail('Некорректные данные расписания');
+
+    /* анонимный режим: пустые расписание и новости означают, что база ещё
+       не заполнена администратором, — локальные данные не затираем */
+    if (!(scope === 'full' && authed) && !schedRows.length && !newsRows.length) {
+      state.status = 'ok';
+      state.error = 'Облачная база пуста — выполните «Выгрузить в облако» из панели администратора';
+      state.lastSync = new Date().toISOString();
+      emit('status');
+      return true;
+    }
+
+    data.schedule = schedRows;
+    data.news = newsRows;
+
+    let cloudEmpty = false;
+    if (scope === 'full' && authed) {
+      const rApps = await sbSelect('applications', true);
+      const rLog = await sbSelect('oplog', true);
+      const rMeta = await api(cfg.url + '/rest/v1/meta?id=eq.sut&select=*', { headers: sbHeaders(true) });
+      if (rApps.ok) {
+        const apps = toArray(rApps.json, rowToApp);
+        apps.sort(function (a, b) { return b.id - a.id; }); /* свежие впереди */
+        data.applications = apps;
+      }
+      if (rLog.ok) {
+        const log = toArray(rLog.json, rowToLog)
+          .sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
+        if (log.length > 200) log.length = 200;
+        data.log = log;
+      }
+      if (rMeta.ok && rMeta.json && rMeta.json[0]) {
+        const m = rMeta.json[0];
+        data.nextAppId = m.next_app_id || data.nextAppId;
+        data.nextNewsId = m.next_news_id || data.nextNewsId;
+        data.nextScheduleId = m.next_schedule_id || data.nextScheduleId;
+        state.version = m.version || null;
+      }
+      /* новая (пустая) база: локальные данные не теряем и сразу
+         переносим их в облако — автоперенос демо-содержимого */
+      cloudEmpty = !schedRows.length && !newsRows.length &&
+        !(rApps.ok && rApps.json && rApps.json.length) &&
+        !(rMeta.ok && rMeta.json && rMeta.json[0]);
+    }
+
+    if (cloudEmpty) {
+      state.status = 'ok';
+      state.error = '';
+      state.lastSync = new Date().toISOString();
+      emit('status');
+      pushNow(); /* перенос локальных данных в пустую базу */
+      return true;
+    }
+
+    SUT.save(data, { fromCloud: true });
+    state.status = 'ok';
+    state.error = '';
+    state.lastSync = new Date().toISOString();
+    snapshotAll(data);
+    emit('data');
+    return true;
+
+    function fail(msg) { setError(msg); return false; }
+  }
+
+  /* --- выгрузка в облако (админ, авторизован) --- */
+  function snapshotAll(data) {
+    lastPushed = {
+      applications: JSON.stringify(data.applications),
+      schedule: JSON.stringify(data.schedule),
+      news: JSON.stringify(data.news),
+      oplog: JSON.stringify(data.log)
+    };
+  }
+
+  async function sbPush() {
+    const data = SUT.load();
+    const jobs = [];
+    const changed = function (key, arr) { return JSON.stringify(arr) !== lastPushed[key]; };
+
+    if (changed('schedule', data.schedule)) {
+      jobs.push(sbReplace('schedule', 'id', data.schedule.map(lesToRow), false));
+    }
+    if (changed('news', data.news)) {
+      jobs.push(sbReplace('news', 'id', data.news.map(newsToRow), false));
+    }
+    if (changed('applications', data.applications)) {
+      jobs.push(sbReplace('applications', 'id',
+        data.applications.map(appToRow), true));
+    }
+    if (changed('oplog', data.log)) {
+      jobs.push(sbReplace('oplog', 'id', data.log.map(logToRow), false));
+    }
+    /* meta выгружаем всегда: счётчики и версия данных */
+    const meta = metaToRow(data);
+    state.version = meta.version;
+    jobs.push(api(cfg.url + '/rest/v1/meta?on_conflict=id', {
+      method: 'POST', headers: sbUpsertHeaders(), body: JSON.stringify([meta])
+    }));
+
+    const res = await Promise.all(jobs);
+    const bad = res.filter(function (r) { return r && !r.ok; })[0];
+    if (bad) {
+      setError('Выгрузка не выполнена: HTTP ' + bad.status +
+        (bad.status === 401 || bad.status === 403 ? ' (нет прав: выполните вход в панель)' : ''));
+      return false;
+    }
+    /* выравниваем счётчик автоинкремента заявок после загрузки явных id */
+    api(cfg.url + '/rest/v1/rpc/resync_app_sequence', {
+      method: 'POST', headers: sbHeaders(true), body: '{}'
+    });
+    snapshotAll(data);
+    state.status = 'ok';
+    state.error = '';
+    state.lastSync = new Date().toISOString();
+    emit('status');
+    return true;
+  }
+
+  /* --- анонимная вставка заявки с публичной формы --- */
+  async function sbInsertApp(app) {
+    const row = { child: app.child, age: app.age, dir: app.dir, parent: app.parent,
+      phone: app.phone, email: app.email, comment: app.comment || '',
+      status: 'new', created: app.created, pos: 0 };
+    const r = await api(cfg.url + '/rest/v1/applications', {
+      method: 'POST', headers: sbInsertHeaders(), body: JSON.stringify(row)
+    });
+    if (r.ok && Array.isArray(r.json) && r.json[0] && r.json[0].id != null) {
+      /* БД назначила свой id — обновляем локальную копию */
+      const data = SUT.load();
+      const loc = data.applications.find(function (a) {
+        return a.id === app.id && a.created === app.created;
+      });
+      if (loc) loc.id = Number(r.json[0].id);
+      data.nextAppId = Math.max(data.nextAppId || 0, Number(r.json[0].id) + 1);
+      SUT.save(data, { fromCloud: true });
+      return true;
+    }
+    state.error = 'Заявка сохранена локально, но не отправлена в БД (HTTP ' + r.status + ')';
+    emit('status');
+    return false;
+  }
+
+  /* --- анонимная вставка записи журнала --- */
+  async function sbInsertLog(entry) {
+    const row = { id: entry.id, time: entry.time, who: entry.user, action: entry.action, pos: 0 };
+    await api(cfg.url + '/rest/v1/oplog', {
+      method: 'POST', headers: sbHeaders(false), body: JSON.stringify(row)
+    });
+    /* ошибка не критична: запись останется в локальном журнале */
+    return true;
+  }
+
+  /* ==================== JSONBin (документ-хранилище) ==================== */
+  function jbUrl() {
+    let u = cfg.url.trim().replace(/\/+$/, '');
+    if (/^https?:\/\//i.test(u)) return u;
+    return 'https://api.jsonbin.io/v3/b/' + u;
+  }
+  function jbHeaders() {
+    return { 'X-Master-Key': cfg.key, 'Content-Type': 'application/json' };
+  }
+  async function jbPull() {
+    const r = await api(jbUrl() + '/latest', { headers: jbHeaders() });
+    if (!r.ok) {
+      if (r.status === 404) {
+        /* корзина пуста/не создана — локальные данные не затираем */
+        state.status = 'ok';
+        state.error = 'Облачное хранилище пусто — выполните «Выгрузить в облако»';
+        state.lastSync = new Date().toISOString();
+        emit('status');
+        return true;
+      }
+      return setError('JSONBin: не удалось прочитать данные (HTTP ' + r.status + ')'), false;
+    }
+    const rec = r.json && (r.json.record || r.json);
+    if (!rec || !rec.news || !rec.schedule || !rec.applications) {
+      return setError('JSONBin: структура данных не совпадает с sut_data_v1'), false;
+    }
+    SUT.save(rec, { fromCloud: true });
+    state.status = 'ok';
+    state.error = '';
+    state.lastSync = new Date().toISOString();
+    state.version = rec.version || null;
+    snapshotAll(rec);
+    emit('data');
+    return true;
+  }
+  async function jbPush() {
+    const data = SUT.load();
+    data.version = (state.version || 0) + 1;
+    data.updated_at = new Date().toISOString();
+    state.version = data.version;
+    SUT.save(data, { fromCloud: true });
+    const r = await api(jbUrl(), { method: 'PUT', headers: jbHeaders(), body: JSON.stringify(data) });
+    if (!r.ok) return setError('JSONBin: выгрузка не выполнена (HTTP ' + r.status + ')'), false;
+    snapshotAll(data);
+    state.status = 'ok';
+    state.error = '';
+    state.lastSync = new Date().toISOString();
+    emit('status');
+    return true;
+  }
+
+  /* ==================== общий фасад ==================== */
+  function pushNow() {
+    if (!enabled() || busy) return Promise.resolve(false);
+    busy = true;
+    const p = (cfg.provider === 'jsonbin') ? jbPush() : sbPush();
+    return p.then(function (ok) { busy = false; return ok; })
+      .catch(function (e) { busy = false; setError('Ошибка выгрузки: ' + e); return false; });
+  }
+  function schedulePush() {
+    if (!enabled() || cfg.autosync === false) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushNow, PUSH_DELAY);
+  }
+
+  function pull(scope) {
+    if (!enabled()) return Promise.resolve(false);
+    scope = scope || (state.authed ? 'full' : 'anon');
+    const p = (cfg.provider === 'jsonbin') ? jbPull() : sbPull(scope);
+    return p.catch(function (e) { setError('Ошибка загрузки: ' + e); return false; });
+  }
+
+  function connect(patch) {
+    cfg = Object.assign({}, cfg, patch || {});
+    if (cfg.provider === 'supabase') cfg.url = String(cfg.url || '').trim().replace(/\/+$/, '');
+    saveCfg();
+    state.status = 'off';
+    state.error = '';
+    if (!enabled()) { setError('Заполните адрес и ключ доступа'); return Promise.resolve(false); }
+    emit('status');
+    /* проверка связи */
+    let ping;
+    if (cfg.provider === 'jsonbin') {
+      /* jbPull сама различает «пустая корзина» (404) и неверный ключ */
+      ping = jbPull();
+    } else {
+      ping = api(cfg.url + '/rest/v1/news?select=id&limit=1', { headers: sbHeaders(false) }).then(function (r) {
+        if (!r.ok) { setError('Supabase: адрес или anon-ключ не приняты (HTTP ' + r.status + ')'); return false; }
+        return restoreAndPull();
+      });
+    }
+    return ping.catch(function (e) { setError('Нет связи с БД: ' + e); return false; });
+
+    function restoreAndPull() {
+      if (cfg.provider === 'supabase') {
+        return sbRestoreSession().then(function (ok) {
+          return pull(ok ? 'full' : 'anon');
+        });
+      }
+      return pull('full');
+    }
+  }
+
+  function disconnect() {
+    cfg.enabled = false;
+    saveCfg();
+    clearSession();
+    state.status = 'off';
+    state.error = '';
+    state.lastSync = null;
+    emit('status');
+  }
+
+  function adminSignedIn(login, password) {
+    if (!enabled()) return;
+    if (cfg.provider === 'jsonbin') { pull('full'); return; }
+    const email = (login === 'admin' ? 'admin' : login) + '@lensut.ru';
+    sbSignIn(email, password).then(function (ok) {
+      emit('status');
+      if (ok) pull('full');
+    });
+  }
+
+  function appAdded(app) {
+    if (!enabled()) return;
+    if (cfg.provider === 'jsonbin') { schedulePush(); return; }
+    /* Supabase: точечная вставка с id от базы + запись журнала */
+    const data = SUT.load();
+    const entry = data.log[0];
+    sbInsertApp(app);
+    if (entry && entry.user === 'site') sbInsertLog(entry);
+  }
+
+  function statusInfo() {
+    return {
+      status: state.status,
+      authed: state.authed,
+      lastSync: state.lastSync,
+      version: state.version,
+      error: state.error,
+      provider: cfg.provider,
+      autosync: cfg.autosync !== false,
+      configured: enabled()
+    };
+  }
+  function getConfig() { return Object.assign({}, cfg); }
+  function embedSnippet() {
+    const c = { enabled: true, provider: cfg.provider, url: cfg.url, key: cfg.key };
+    /* закрывающий тег разбит, чтобы строка не обрывала <script> в однофайловой сборке */
+    return '<scr' + 'ipt>window.SUT_CLOUD_DEFAULT = ' + JSON.stringify(c) + ';</scr' + 'ipt>';
+  }
+
+  /* автозапуск при открытии страницы */
+  (function autostart() {
+    if (!enabled()) return;
+    if (cfg.provider === 'supabase') {
+      sbRestoreSession().then(function (ok) {
+        pull(ok ? 'full' : 'anon');
+      });
+    } else {
+      pull('full');
+    }
+  })();
+
+  return {
+    onData: onData,
+    schedulePush: schedulePush,
+    pushNow: pushNow,
+    pull: pull,
+    connect: connect,
+    disconnect: disconnect,
+    adminSignedIn: adminSignedIn,
+    appAdded: appAdded,
+    statusInfo: statusInfo,
+    getConfig: getConfig,
+    embedSnippet: embedSnippet
   };
 })();
 
@@ -1857,6 +2564,9 @@ const SUT = (function () {
     if (!document.hidden) { renderSchedule(); renderNews(); }
   });
   window.addEventListener('storage', function () { renderSchedule(); renderNews(); });
+
+  /* облачная БД: перерисовка расписания и новостей после загрузки из облака */
+  if (SUT.cloud) SUT.cloud.onData(function () { renderSchedule(); renderNews(); });
 })();
 
 </script>
@@ -1918,12 +2628,18 @@ const SUT = (function () {
     $('adminScreen').style.display = '';
     $('whoUser').textContent = user === 'admin' ? 'Администратор' : 'Методист';
     $('whoRole').textContent = user === 'admin' ? 'полный доступ' : 'заявки и расписание';
+    /* настройки БД доступны только роли «администратор» */
+    $('m-db').parentNode.hidden = user !== 'admin';
+    fillDbForm();
+    renderDbStatus();
     renderAll();
   }
 
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    const ok = SUT.login($('l_user').value.trim(), $('l_pass').value);
+    const login = $('l_user').value.trim();
+    const pass = $('l_pass').value;
+    const ok = SUT.login(login, pass);
     if (!ok) {
       $('loginError').classList.add('visible');
       return;
@@ -1931,6 +2647,8 @@ const SUT = (function () {
     $('loginError').classList.remove('visible');
     $('l_pass').value = '';
     showAdmin(SUT.currentUser());
+    /* вход в облачную БД под сервисной учётной записью (см. cloud.js) */
+    if (SUT.cloud) SUT.cloud.adminSignedIn(login, pass);
   });
 
   $('m-logout').addEventListener('click', function () {
@@ -1939,7 +2657,7 @@ const SUT = (function () {
   });
 
   /* ---------- навигация по вкладкам ---------- */
-  const TABS = ['dash', 'apps', 'sched', 'news', 'log'];
+  const TABS = ['dash', 'apps', 'sched', 'news', 'log', 'db'];
   function openTab(name) {
     TABS.forEach(function (t) {
       $('p-' + t).hidden = t !== name;
@@ -2240,6 +2958,123 @@ const SUT = (function () {
     $('modalOk').className = 'btn btn-danger';
   });
 
+  /* ---------- база данных ---------- */
+  function dbMsg(text, isError) {
+    const el = $('dbMsg');
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+    el.classList.toggle('visible', !!text);
+  }
+
+  function renderDbStatus() {
+    const box = $('dbStatus');
+    if (!box || !SUT.cloud) return;
+    const st = SUT.cloud.statusInfo();
+    let cls = 'db-off', label = 'Облачная база данных не подключена — сайт работает в локальном режиме браузера';
+    if (st.status === 'ok') {
+      cls = 'db-ok';
+      label = 'База данных подключена (' + (st.provider === 'jsonbin' ? 'JSONBin' : 'Supabase PostgreSQL') + ') — ' +
+        (st.authed ? 'полный доступ, права администратора' : 'анонимный режим (расписание и новости)');
+    } else if (st.status === 'error') {
+      cls = 'db-err';
+      label = 'Ошибка подключения: ' + (st.error || 'нет связи');
+    }
+    const sync = st.lastSync ? 'Последняя синхронизация: ' + fmtDateTime(st.lastSync) + (st.version ? ' · версия данных ' + st.version : '') : 'Синхронизаций в этой сессии ещё не было';
+    const warn = (st.status === 'ok' && st.error) ? '<div class="db-sub" style="color:#b7791f">' + escHtml(st.error) + '</div>' : '';
+    box.innerHTML = '<div class="db-line"><span class="db-dot ' + cls + '"></span><b>' + label + '</b></div>' +
+      warn +
+      '<div class="db-sub">' + sync + (st.autosync ? ' · автосинхронизация включена' : ' · автосинхронизация отключена') + '</div>';
+  }
+
+  function fillDbForm() {
+    if (!SUT.cloud) return;
+    const c = SUT.cloud.getConfig();
+    $('dbProvider').value = c.provider || 'supabase';
+    $('dbUrl').value = c.url || '';
+    $('dbKey').value = c.key || '';
+    $('dbAutosync').checked = c.autosync !== false;
+    updateDbLabels();
+  }
+
+  function updateDbLabels() {
+    const supa = $('dbProvider').value === 'supabase';
+    $('dbUrlLabel').textContent = supa ? 'Адрес проекта (URL)' : 'Идентификатор корзины (Bin ID) или полный адрес';
+    $('dbUrl').placeholder = supa ? 'https://xxxx.supabase.co' : 'xxxxxxxx или https://api.jsonbin.io/v3/b/xxxxxxxx';
+    $('dbKeyLabel').textContent = supa ? 'Anon-ключ (публичный)' : 'Master-ключ (X-Master-Key)';
+    $('dbKey').placeholder = supa ? 'eyJhbGciOiJIUzI1...' : '$2b$10$...........';
+  }
+
+  function readDbForm() {
+    return {
+      provider: $('dbProvider').value,
+      url: $('dbUrl').value.trim(),
+      key: $('dbKey').value.trim(),
+      autosync: $('dbAutosync').checked
+    };
+  }
+
+  $('dbProvider').addEventListener('change', updateDbLabels);
+
+  $('dbConnect').addEventListener('click', function () {
+    const patch = readDbForm();
+    if (!patch.url || !patch.key) { dbMsg('Укажите адрес и ключ доступа к базе данных', true); return; }
+    dbMsg('Подключение к базе данных…');
+    SUT.cloud.connect(Object.assign({ enabled: true }, patch)).then(function (ok) {
+      const st = SUT.cloud.statusInfo();
+      if (ok) {
+        dbMsg('База данных подключена' + (st.authed ? ', выполнен полный доступ' : '. Для полного доступа перезайдите в панель (admin / sut2026)'));
+      } else {
+        dbMsg(st.error || 'Подключить не удалось', true);
+      }
+      fillDbForm();
+      renderDbStatus();
+      renderAll();
+    });
+  });
+
+  $('dbPull').addEventListener('click', function () {
+    dbMsg('Загрузка данных из облака…');
+    SUT.cloud.pull().then(function (ok) {
+      dbMsg(ok ? 'Данные загружены из облачной базы' : (SUT.cloud.statusInfo().error || 'Загрузить не удалось'), !ok);
+      renderDbStatus();
+      renderAll();
+    });
+  });
+
+  $('dbPush').addEventListener('click', function () {
+    dbMsg('Выгрузка данных в облако…');
+    SUT.cloud.pushNow().then(function (ok) {
+      const st = SUT.cloud.statusInfo();
+      dbMsg(ok ? 'Данные выгружены в облачную базу (версия ' + (st.version || '—') + ')' : (st.error || 'Выгрузить не удалось — выполните вход в панель'), !ok);
+      renderDbStatus();
+    });
+  });
+
+  $('dbDisconnect').addEventListener('click', function () {
+    SUT.cloud.disconnect();
+    dbMsg('Облачная база отключена, сайт работает в локальном режиме');
+    fillDbForm();
+    renderDbStatus();
+  });
+
+  $('dbEmbed').addEventListener('click', function () {
+    const c = readDbForm();
+    if (!c.url || !c.key) { dbMsg('Сначала укажите адрес и ключ — они попадут в код для встраивания', true); return; }
+    const snippet = SUT.cloud.embedSnippet();
+    openModal('Код для встраивания в файл сайта',
+      '<p style="font-size:14px;color:var(--muted)">Вставьте эту строку в HTML сайта ПЕРЕД подключением js/cloud.js (в однофайловой версии — перед первым тегом script с кодом store). После этого облачная база будет работать у всех посетителей, включая GitHub Pages.</p>' +
+      '<textarea id="embedBox" class="code-box" rows="3" readonly></textarea>',
+      function () {
+        const box = $('embedBox');
+        box.focus();
+        box.select();
+        try { document.execCommand('copy'); toast('Код скопирован в буфер обмена'); } catch (e) { toast('Скопируйте код вручную (Ctrl+C)'); }
+        return false; /* не закрывать окно */
+      }, 'Скопировать');
+    $('modalOk').className = 'btn btn-primary';
+    $('embedBox').value = snippet;
+  });
+
   /* ---------- рендер и старт ---------- */
   function renderAll() {
     renderDash();
@@ -2254,6 +3089,12 @@ const SUT = (function () {
 
   /* синхронизация между вкладками */
   window.addEventListener('storage', function () { renderAll(); });
+
+  /* облачная БД: перерисовка после загрузки данных и обновление статуса */
+  if (SUT.cloud) {
+    SUT.cloud.onData(function () { renderAll(); renderDbStatus(); });
+    renderDbStatus();
+  }
 })();
 
 </script>
