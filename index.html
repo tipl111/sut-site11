@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МБОДО СЮТ — сайт организации с панелью администратора</title>
+<meta name="description" content="Сайт «Станции юных техников» станицы Ленинградской: направления, расписание, новости, онлайн-запись в кружки и панель администратора. Демонстрационный продукт производственной практики ПМ.06.">
+<style>
+/* ============================================================
+   style.css — единые стили сайта СЮТ (публичная часть + админка)
+   Палитра: тёмно-синий #1d4e7a, акцент #f08e16, фон #f5f7fa
+   ============================================================ */
+
+:root {
+  --primary: #1d4e7a;
+  --primary-dark: #143b5e;
+  --primary-light: #2271b1;
+  --accent: #f08e16;
+  --accent-dark: #d97a08;
+  --bg: #f5f7fa;
+  --white: #ffffff;
+  --text: #2c3338;
+  --muted: #6e787a;
+  --border: #d9e0e6;
+  --green: #1e8e4d;
+  --red: #d63636;
+  --shadow: 0 2px 10px rgba(20, 59, 94, 0.08);
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Segoe UI", "Arial", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+img { max-width: 100%; }
+
+/* ---------- Шапка ---------- */
+.site-header {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--white);
+}
+
+.logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--white);
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+}
+
+.logo-name {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.logo-sub {
+  font-size: 11.5px;
+  opacity: 0.85;
+  font-weight: 400;
+}
+
+.main-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.main-nav a {
+  color: rgba(255,255,255,0.9);
+  text-decoration: none;
+  font-size: 14.5px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.main-nav a:hover, .main-nav a.active {
+  background: rgba(255,255,255,0.14);
+  color: var(--white);
+}
+
+.admin-link {
+  border: 1px solid rgba(255,255,255,0.4);
+}
+
+/* ---------- Герой ---------- */
+.hero {
+  background:
+    linear-gradient(120deg, rgba(20,59,94,0.94) 0%, rgba(29,78,122,0.9) 55%, rgba(34,113,177,0.88) 100%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0 14px, transparent 14px 28px);
+  color: var(--white);
+  padding: 72px 20px 84px;
+  text-align: center;
+}
+
+.hero-kicker {
+  display: inline-block;
+  background: rgba(240,142,22,0.2);
+  border: 1px solid rgba(240,142,22,0.6);
+  color: #ffd9a8;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+  letter-spacing: 0.4px;
+}
+
+.hero h1 {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: 760px;
+  margin: 0 auto 16px;
+}
+
+.hero p.lead {
+  font-size: 18px;
+  max-width: 640px;
+  margin: 0 auto 30px;
+  opacity: 0.92;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 26px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+  font-family: inherit;
+}
+
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: var(--accent-dark); }
+
+.btn-primary { background: var(--primary-light); color: #fff; }
+.btn-primary:hover { background: var(--primary); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid rgba(255,255,255,0.7);
+}
+.btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+/* ---------- Общие блоки ---------- */
+.section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 20px;
+}
+
+.section-head {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.section-head .kicker {
+  color: var(--accent-dark);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+
+.section-head h2 {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-top: 6px;
+}
+
+.section-head .sub {
+  color: var(--muted);
+  max-width: 640px;
+  margin: 10px auto 0;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: -46px;
+  position: relative;
+  z-index: 5;
+  padding: 0 20px;
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 18px;
+  text-align: center;
+  border-top: 3px solid var(--accent);
+}
+
+.stat-card .num {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.stat-card .lbl {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ---------- Направления ---------- */
+.dir-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.dir-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.dir-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(20,59,94,0.14);
+}
+
+.dir-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e8f1f9, #d4e5f4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.dir-card h3 {
+  font-size: 18px;
+  color: var(--primary-dark);
+}
+
+.dir-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  background: #eef4f9;
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.tag.orange { background: #fdf1e0; color: #a35d00; }
+
+.dir-card p {
+  font-size: 14.5px;
+  color: var(--muted);
+  flex: 1;
+}
+
+.dir-teacher {
+  font-size: 13.5px;
+  color: var(--text);
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}
+
+/* ---------- Расписание ---------- */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+table.sut-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.sut-table th {
+  background: var(--primary-dark);
+  color: var(--white);
+  text-align: left;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sut-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14.5px;
+}
+
+.sut-table tr:nth-child(even) td { background: #f8fafc; }
+.sut-table tr:hover td { background: #eef4f9; }
+
+/* ---------- Новости ---------- */
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.news-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.news-date {
+  color: var(--accent-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.news-card h3 {
+  font-size: 16.5px;
+  color: var(--primary-dark);
+  line-height: 1.3;
+}
+
+.news-card p {
+  font-size: 14px;
+  color: var(--muted);
+  flex: 1;
+}
+
+/* ---------- Форма записи ---------- */
+.apply-wrap {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 26px;
+  align-items: start;
+}
+
+.apply-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field { margin-bottom: 16px; }
+
+.field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  margin-bottom: 6px;
+}
+
+.field label .req { color: var(--red); }
+
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-family: inherit;
+  color: var(--text);
+  background: #fbfcfe;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(34,113,177,0.12);
+  background: #fff;
+}
+
+.field input.invalid, .field select.invalid, .field textarea.invalid {
+  border-color: var(--red);
+  background: #fff5f5;
+}
+
+.field .hint-error {
+  color: var(--red);
+  font-size: 12.5px;
+  margin-top: 4px;
+  display: none;
+}
+
+.field.has-error .hint-error { display: block; }
+
+.apply-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.info-card {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: var(--white);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.info-card h4 {
+  font-size: 15.5px;
+  margin-bottom: 10px;
+}
+
+.info-card ul { list-style: none; }
+
+.info-card li {
+  font-size: 13.5px;
+  opacity: 0.92;
+  padding: 5px 0 5px 22px;
+  position: relative;
+}
+
+.info-card li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.success-box {
+  display: none;
+  background: #e9f7ef;
+  border: 1.5px solid #bfe6cf;
+  border-radius: var(--radius);
+  padding: 26px;
+  text-align: center;
+}
+
+.success-box.visible { display: block; }
+
+.success-box .check {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+
+.success-box h3 { color: var(--green); font-size: 19px; margin-bottom: 8px; }
+.success-box p { font-size: 14.5px; color: var(--text); }
+
+/* ---------- О станции / контакты ---------- */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 26px;
+  align-items: stretch;
+}
+
+.about-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+}
+
+.about-card h3 {
+  color: var(--primary-dark);
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.about-card p {
+  font-size: 14.5px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.timeline { list-style: none; margin-top: 8px; }
+
+.timeline li {
+  padding: 8px 0 8px 64px;
+  position: relative;
+  font-size: 14.5px;
+}
+
+.timeline .year {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  font-size: 15px;
+  width: 52px;
+}
+
+.contact-line {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 14.5px;
+  align-items: baseline;
+}
+
+.contact-line:last-child { border-bottom: none; }
+
+.contact-line .lbl {
+  color: var(--muted);
+  min-width: 110px;
+  font-size: 13px;
+}
+
+.contact-line a { color: var(--primary-light); text-decoration: none; font-weight: 600; }
+.contact-line a:hover { text-decoration: underline; }
+
+/* ---------- Подвал ---------- */
+.site-footer {
+  background: var(--primary-dark);
+  color: rgba(255,255,255,0.85);
+  margin-top: 40px;
+}
+
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 34px 20px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 30px;
+  font-size: 13.5px;
+}
+
+.footer-inner h4 {
+  color: #fff;
+  font-size: 14.5px;
+  margin-bottom: 10px;
+}
+
+.footer-inner a { color: rgba(255,255,255,0.85); text-decoration: none; }
+.footer-inner a:hover { color: #fff; text-decoration: underline; }
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.14);
+  text-align: center;
+  padding: 14px 20px;
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.6);
+}
+
+/* ============================================================
+   АДМИН-ПАНЕЛЬ
+   ============================================================ */
+.admin-body { background: #eef1f5; }
+
+.admin-layout {
+  display: flex;
+  min-height: calc(100vh - 62px);
+}
+
+.admin-sidebar {
+  width: 232px;
+  background: var(--primary-dark);
+  color: rgba(255,255,255,0.85);
+  padding: 18px 0;
+  flex-shrink: 0;
+}
+
+.admin-user {
+  padding: 0 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  margin-bottom: 12px;
+}
+
+.admin-user .who { font-weight: 700; color: #fff; font-size: 15px; }
+.admin-user .role { font-size: 12.5px; opacity: 0.75; }
+
+.admin-menu { list-style: none; }
+
+.admin-menu button {
+  width: 100%;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.85);
+  text-align: left;
+  padding: 12px 18px;
+  font-size: 14.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 3px solid transparent;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.admin-menu button:hover { background: rgba(255,255,255,0.07); color: #fff; }
+
+.admin-menu button.active {
+  background: rgba(255,255,255,0.1);
+  border-left-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.admin-menu .badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.admin-content {
+  flex: 1;
+  padding: 26px 30px;
+  max-width: 1000px;
+}
+
+.admin-content h2 {
+  color: var(--primary-dark);
+  font-size: 23px;
+  margin-bottom: 4px;
+}
+
+.admin-content .page-sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.tile {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  border-left: 4px solid var(--primary-light);
+}
+
+.tile.orange { border-left-color: var(--accent); }
+.tile.green { border-left-color: var(--green); }
+.tile.red { border-left-color: var(--red); }
+
+.tile .num { font-size: 26px; font-weight: 800; color: var(--primary-dark); }
+.tile .lbl { font-size: 13px; color: var(--muted); }
+
+.panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.panel-head h3 { color: var(--primary-dark); font-size: 17px; }
+
+.panel-tools { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.status-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.status-new { background: #fdf1e0; color: #a35d00; }
+.status-accepted { background: #e9f7ef; color: var(--green); }
+.status-declined { background: #fdeaea; color: var(--red); }
+
+.mini-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 7px;
+  font-size: 12.5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--primary);
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.mini-btn:hover { background: #eef4f9; }
+
+.mini-btn.danger { color: var(--red); }
+.mini-btn.danger:hover { background: #fdeaea; }
+.mini-btn.ok { color: var(--green); }
+.mini-btn.ok:hover { background: #e9f7ef; }
+
+/* Логин */
+.login-wrap {
+  min-height: calc(100vh - 62px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px;
+}
+
+.login-card {
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: 0 6px 30px rgba(20,59,94,0.16);
+  padding: 34px;
+  width: 400px;
+  max-width: 100%;
+}
+
+.login-card h2 { color: var(--primary-dark); font-size: 22px; margin-bottom: 4px; }
+.login-card .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 20px; }
+
+.login-hint {
+  background: #eef4f9;
+  border: 1px dashed #b9cddd;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--primary);
+  margin-top: 16px;
+}
+
+.login-hint code {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12.5px;
+}
+
+.login-error {
+  display: none;
+  background: #fdeaea;
+  color: var(--red);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+
+.login-error.visible { display: block; }
+
+/* Модальные окна */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16,28,40,0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+}
+
+.modal-overlay.visible { display: flex; }
+
+.modal {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 26px;
+  width: 560px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.modal h3 { color: var(--primary-dark); margin-bottom: 16px; font-size: 19px; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.btn-secondary {
+  background: #eef1f5;
+  color: var(--primary-dark);
+}
+
+.btn-secondary:hover { background: #e2e8ef; }
+
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #b92c2c; }
+
+/* Журнал */
+.log-line {
+  display: flex;
+  gap: 14px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+  align-items: baseline;
+}
+
+.log-line:last-child { border-bottom: none; }
+
+.log-line .t {
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 12.5px;
+  min-width: 128px;
+}
+
+.log-line .u {
+  font-weight: 700;
+  color: var(--accent-dark);
+  min-width: 78px;
+}
+
+/* Тост */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--primary-dark);
+  color: #fff;
+  padding: 13px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.3);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 300;
+  max-width: 340px;
+}
+
+.toast.visible { opacity: 1; transform: translateY(0); }
+
+/* ---------- Адаптивность ---------- */
+@media (max-width: 900px) {
+  .dir-grid, .news-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: repeat(2, 1fr); margin-top: 24px; }
+  .apply-wrap, .about-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .admin-sidebar { width: 190px; }
+  .stat-tiles { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 29px; }
+  .dir-grid, .news-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .header-inner { flex-direction: column; gap: 10px; }
+  .main-nav { margin-left: 0; justify-content: center; }
+  .admin-layout { flex-direction: column; }
+  .admin-sidebar { width: 100%; }
+  .admin-menu { display: flex; flex-wrap: wrap; }
+  .admin-menu button { width: auto; border-left: none; border-bottom: 3px solid transparent; }
+  .admin-menu button.active { border-bottom-color: var(--accent); }
+  .admin-content { padding: 20px 16px; }
+  .stat-tiles { grid-template-columns: 1fr 1fr; }
+}
+
+
+/* ---------- Режимы одного файла ---------- */
+#adminView { display: none; }
+body.admin-mode { background: #eef1f5; }
+section[id], div[id="contacts"] { scroll-margin-top: 74px; }
+
+</style>
+</head>
+<body>
+
+<div id="siteView">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#top">
+      <span class="logo-badge">СЮТ</span>
+      <span>
+        <span class="logo-name">Станция юных техников</span><br>
+        <span class="logo-sub">станица Ленинградская · с 1975 года</span>
+      </span>
+    </a>
+    <nav class="main-nav">
+      <a href="#directions">Направления</a>
+      <a href="#schedule">Расписание</a>
+      <a href="#news">Новости</a>
+      <a href="#apply">Запись</a>
+      <a href="#about">О станции</a>
+      <a href="#admin" class="admin-link">Панель управления</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Герой -->
+  <section class="hero">
+    <div class="hero-kicker">Набор в кружки открыт · 5–18 лет</div>
+    <h1>Техническое творчество для детей и подростков</h1>
+    <p class="lead">Робототехника, авиамоделирование, информационные технологии, 3D-моделирование и фотостудия — шесть направлений дополнительного образования на одной станции.</p>
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="#apply">Записаться в кружок</a>
+      <a class="btn btn-outline" href="#schedule">Смотреть расписание</a>
+    </div>
+  </section>
+
+  <!-- Статистика -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="num">1975</div><div class="lbl">год основания</div></div>
+    <div class="stat-card"><div class="num">1000+</div><div class="lbl">обучающихся в год</div></div>
+    <div class="stat-card"><div class="num">6</div><div class="lbl">направлений</div></div>
+    <div class="stat-card"><div class="num">5–18</div><div class="lbl">возраст, лет</div></div>
+  </div>
+
+  <!-- Направления -->
+  <section class="section" id="directions">
+    <div class="section-head">
+      <div class="kicker">Кружки и студии</div>
+      <h2>Направления обучения</h2>
+      <p class="sub">Занятия ведут педагоги дополнительного образования. Группы формируются по возрасту, расписание обновляется в панели управления.</p>
+    </div>
+    <div class="dir-grid" id="dirGrid"><!-- карточки направлений из js/app.js --></div>
+  </section>
+
+  <!-- Расписание -->
+  <section class="section" id="schedule">
+    <div class="section-head">
+      <div class="kicker">Занятия</div>
+      <h2>Расписание занятий</h2>
+      <p class="sub">Актуальное расписание на второе полугодие 2026/2027 учебного года.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="sut-table" id="scheduleTable">
+        <thead>
+          <tr><th>День недели</th><th>Время</th><th>Направление</th><th>Кабинет</th><th>Педагог</th></tr>
+        </thead>
+        <tbody id="scheduleBody"><!-- из js/app.js --></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Новости -->
+  <section class="section" id="news">
+    <div class="section-head">
+      <div class="kicker">События</div>
+      <h2>Новости станции</h2>
+      <p class="sub">Публикуются из панели управления: добавление, редактирование и модерация записей.</p>
+    </div>
+    <div class="news-grid" id="newsGrid"><!-- из js/app.js --></div>
+  </section>
+
+  <!-- Запись в кружок -->
+  <section class="section" id="apply">
+    <div class="section-head">
+      <div class="kicker">Запись онлайн</div>
+      <h2>Заявка на обучение</h2>
+      <p class="sub">Заполните форму — заявка попадёт в панель управления, методист свяжется с вами для подтверждения.</p>
+    </div>
+    <div class="apply-wrap">
+      <div class="apply-card">
+        <form id="applyForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label>Фамилия, имя ребёнка <span class="req">*</span></label>
+              <input type="text" id="f_child" placeholder="Например: Иванов Дмитрий">
+              <div class="hint-error">Укажите фамилию и имя ребёнка</div>
+            </div>
+            <div class="field">
+              <label>Возраст ребёнка <span class="req">*</span></label>
+              <input type="number" id="f_age" min="5" max="18" placeholder="от 5 до 18">
+              <div class="hint-error">Возраст должен быть от 5 до 18 лет</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Направление <span class="req">*</span></label>
+            <select id="f_dir">
+              <option value="">— выберите направление —</option>
+            </select>
+            <div class="hint-error">Выберите направление обучения</div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>ФИО родителя <span class="req">*</span></label>
+              <input type="text" id="f_parent" placeholder="Например: Иванова Ольга Петровна">
+              <div class="hint-error">Укажите ФИО родителя</div>
+            </div>
+            <div class="field">
+              <label>Телефон <span class="req">*</span></label>
+              <input type="tel" id="f_phone" placeholder="+7 (___) ___-__-__">
+              <div class="hint-error">Укажите телефон в формате +7 … (не менее 10 цифр)</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Электронная почта <span class="req">*</span></label>
+            <input type="email" id="f_email" placeholder="mail@example.ru">
+            <div class="hint-error">Укажите корректный адрес электронной почты</div>
+          </div>
+          <div class="field">
+            <label>Комментарий</label>
+            <textarea id="f_comment" rows="3" maxlength="500" placeholder="Опыт ребёнка, пожелания к группе и времени занятий"></textarea>
+          </div>
+          <button class="btn btn-accent" type="submit" id="applyBtn">Отправить заявку</button>
+          <span id="applyNote" style="margin-left:12px;color:var(--muted);font-size:13px"></span>
+        </form>
+
+        <div class="success-box" id="successBox">
+          <div class="check">&#10003;</div>
+          <h3>Заявка принята</h3>
+          <p id="successText">Номер вашей заявки — <b id="successNum"></b>. Методист свяжется с вами по указанному телефону в течение двух рабочих дней.</p>
+          <button class="btn btn-primary" type="button" id="againBtn" style="margin-top:14px">Отправить ещё одну заявку</button>
+        </div>
+      </div>
+
+      <div class="apply-aside">
+        <div class="info-card">
+          <h4>Как проходит запись</h4>
+          <ul>
+            <li>Отправьте заявку через форму на сайте</li>
+            <li>Заявка появится в панели методиста</li>
+            <li>Методист подтвердит место в группе</li>
+            <li>Приходите на первое занятие</li>
+          </ul>
+        </div>
+        <div class="info-card" style="background:linear-gradient(135deg,#b96a08,#d97a08)">
+          <h4>Нужна помощь?</h4>
+          <ul>
+            <li>Телефон: +7 (86145) 3-82-67</li>
+            <li>Почта: lensut@yandex.ru</li>
+            <li>Кабинет методиста: ул. Кооперации, 84</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- О станции -->
+  <section class="section" id="about">
+    <div class="section-head">
+      <div class="kicker">О нас</div>
+      <h2>Станция юных техников</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>МБОДО СЮТ сегодня</h3>
+        <p>Муниципальная бюджетная организация дополнительного образования «Станция юных техников» станицы Ленинградской работает с 1975 года и ежегодно обучает около тысячи детей и подростков от 5 до 18 лет.</p>
+        <p>Обучение ведётся по направлениям технической и научно-технологической направленности: робототехника, авиамоделирование, начальное техническое моделирование, информационные технологии, трёхмерное моделирование и фотостудия. Воспитанники станции регулярно участвуют в муниципальных и краевых конкурсах и соревнованиях.</p>
+        <ul class="timeline">
+          <li><span class="year">1975</span>Основание станции юных техников</li>
+          <li><span class="year">2015</span>Получена лицензия на образовательную деятельность</li>
+          <li><span class="year">2022</span>Запущена лаборатория робототехники</li>
+          <li><span class="year">2026</span>Открыт новый сайт с онлайн-записью в кружки</li>
+        </ul>
+      </div>
+      <div class="about-card" id="contacts">
+        <h3>Контакты</h3>
+        <div class="contact-line"><span class="lbl">Полное название</span><span>МБОДО «Станция юных техников» станицы Ленинградской</span></div>
+        <div class="contact-line"><span class="lbl">Адрес</span><span>353740, Краснодарский край, Ленинградский р-н, ст-ца Ленинградская, ул. Кооперации, д. 84</span></div>
+        <div class="contact-line"><span class="lbl">Телефон</span><a href="tel:+78614538267">+7 (86145) 3-82-67</a></div>
+        <div class="contact-line"><span class="lbl">Электронная почта</span><a href="mailto:lensut@yandex.ru">lensut@yandex.ru</a></div>
+        <div class="contact-line"><span class="lbl">Сайт</span><a href="https://lensut.ru" target="_blank" rel="noopener">lensut.ru</a></div>
+        <div class="contact-line"><span class="lbl">Директор</span><span>Кригер Екатерина Игоревна</span></div>
+        <div class="contact-line"><span class="lbl">Часы работы</span><span>Пн–Пт: 8:00–17:00 · Сб: 9:00–14:00</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <h4>МБОДО «Станция юных техников»</h4>
+      <p>Муниципальная бюджетная организация дополнительного образования станицы Ленинградской муниципального образования Ленинградский район Краснодарского края.</p>
+    </div>
+    <div>
+      <h4>Разделы</h4>
+      <p><a href="#directions">Направления</a><br><a href="#schedule">Расписание</a><br><a href="#news">Новости</a><br><a href="#apply">Запись в кружок</a></p>
+    </div>
+    <div>
+      <h4>Контакты</h4>
+      <p>ул. Кооперации, д. 84<br>+7 (86145) 3-82-67<br>lensut@yandex.ru</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 МБОДО СЮТ · Демонстрационная версия сайта с панелью администратора</div>
+</footer>
+</div>
+
+<div id="adminView">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#top">
+      <span class="logo-badge" style="background:#fff;color:var(--primary)">СЮТ</span>
+      <span>
+        <span class="logo-name">Панель управления</span><br>
+        <span class="logo-sub">сайт организации · демо-режим</span>
+      </span>
+    </a>
+    <nav class="main-nav">
+      <a href="#top">На сайт</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Экран входа -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <h2>Вход в панель</h2>
+    <p class="sub">Авторизация администратора или методиста станции.</p>
+    <div class="login-error" id="loginError">Неверный логин или пароль. Попробуйте демо-доступ ниже.</div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Логин</label>
+        <input type="text" id="l_user" autocomplete="username" placeholder="admin">
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input type="password" id="l_pass" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%">Войти</button>
+    </form>
+    <div class="login-hint">
+      Демо-доступ: логин <code>admin</code> или <code>methodist</code>, пароль <code>sut2026</code>. Роль «методист» — работа с заявками и расписанием без доступа к настройкам.
+    </div>
+  </div>
+</div>
+
+<!-- Рабочая область -->
+<div id="adminScreen" class="admin-layout" style="display:none">
+  <aside class="admin-sidebar">
+    <div class="admin-user">
+      <div class="who" id="whoUser">Администратор</div>
+      <div class="role" id="whoRole">полный доступ</div>
+    </div>
+    <ul class="admin-menu">
+      <li><button id="m-dash" class="active">&#9636; Обзор</button></li>
+      <li><button id="m-apps">&#9998; Заявки <span class="badge" id="appsBadge" style="display:none">0</span></button></li>
+      <li><button id="m-sched">&#9711; Расписание</button></li>
+      <li><button id="m-news">&#9997; Новости</button></li>
+      <li><button id="m-log">&#8986; Журнал изменений</button></li>
+      <li><button id="m-logout" style="color:#ffb3b3">&#8689; Выйти</button></li>
+    </ul>
+  </aside>
+
+  <main class="admin-content">
+
+    <!-- Обзор -->
+    <section id="p-dash">
+      <h2>Обзор</h2>
+      <p class="page-sub">Сводка по сайту «Станция юных техников»: заявки, контент и журнал.</p>
+      <div class="stat-tiles">
+        <div class="tile orange"><div class="num" id="tNew">0</div><div class="lbl">новые заявки</div></div>
+        <div class="tile green"><div class="num" id="tAccepted">0</div><div class="lbl">принято за всё время</div></div>
+        <div class="tile"><div class="num" id="tLessons">0</div><div class="lbl">занятий в расписании</div></div>
+        <div class="tile"><div class="num" id="tNews">0</div><div class="lbl">опубликованных новостей</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Последние заявки</h3>
+          <button class="mini-btn" id="dashToApps">Все заявки</button>
+        </div>
+        <div class="table-wrap" style="box-shadow:none">
+          <table class="sut-table" style="min-width:520px">
+            <thead><tr><th>№</th><th>Ребёнок</th><th>Направление</th><th>Статус</th></tr></thead>
+            <tbody id="dashApps"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Заявки -->
+    <section id="p-apps" hidden>
+      <h2>Заявки на обучение</h2>
+      <p class="page-sub">Модерация заявок, отправленных через форму записи на сайте. Статусы: новая, принята, отклонена.</p>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Список заявок</h3>
+          <div class="panel-tools">
+            <button class="mini-btn" id="exportCsv">Экспорт CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="box-shadow:none">
+          <table class="sut-table" style="min-width:760px">
+            <thead><tr><th>№</th><th>Ребёнок</th><th>Возраст</th><th>Направление</th><th>Родитель</th><th>Телефон</th><th>Статус</th><th>Действия</th></tr></thead>
+            <tbody id="appsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Расписание -->
+    <section id="p-sched" hidden>
+      <h2>Расписание занятий</h2>
+      <p class="page-sub">Добавление, редактирование и удаление занятий. Изменения сразу отображаются на сайте.</p>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Занятия</h3>
+          <button class="mini-btn" id="addLesson">+ Добавить занятие</button>
+        </div>
+        <div class="table-wrap" style="box-shadow:none">
+          <table class="sut-table" style="min-width:640px">
+            <thead><tr><th>День</th><th>Время</th><th>Направление</th><th>Кабинет</th><th>Педагог</th><th>Действия</th></tr></thead>
+            <tbody id="schedBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Новости -->
+    <section id="p-news" hidden>
+      <h2>Новости</h2>
+      <p class="page-sub">Управление содержимым раздела новостей. Черновики не отображаются на сайте.</p>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Публикации</h3>
+          <button class="mini-btn" id="addNews">+ Добавить новость</button>
+        </div>
+        <div class="table-wrap" style="box-shadow:none">
+          <table class="sut-table" style="min-width:640px">
+            <thead><tr><th>Дата</th><th>Заголовок</th><th>Статус</th><th>Действия</th></tr></thead>
+            <tbody id="newsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Журнал -->
+    <section id="p-log" hidden>
+      <h2>Журнал изменений</h2>
+      <p class="page-sub">Все действия в панели и заявки с сайта фиксируются автоматически.</p>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>События</h3>
+          <button class="mini-btn danger" id="clearLog">Очистить журнал</button>
+        </div>
+        <div id="logList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Обслуживание</h3></div>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:12px">Сброс контента возвращает демонстрационные данные (новости, расписание, заявки, журнал). Текущие изменения будут удалены.</p>
+        <button class="mini-btn danger" id="resetData">Сбросить к демо-данным</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Диалог</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" type="button" id="modalCancel">Отмена</button>
+      <button class="btn btn-primary" type="button" id="modalOk">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ============================================================
+   store.js — слой данных сайта СЮТ (localStorage, демо-режим)
+   Ключи: sut_data_v1 (контент и заявки), sut_auth_v1 (сессия админа)
+   ============================================================ */
+
+const SUT = (function () {
+  const DATA_KEY = 'sut_data_v1';
+  const AUTH_KEY = 'sut_auth_v1';
+
+  const DIRECTIONS = [
+    {
+      id: 'robo',
+      title: 'Робототехника',
+      age: '7–14 лет',
+      teacher: 'Кондрико Леонид Сергеевич',
+      room: 'Каб. 12 (лаборатория робототехники)',
+      desc: 'Конструирование и программирование роботов на базе конструкторов Arduino и LEGO Mindstorms. Участие в региональных соревнованиях.',
+      icon: 'robot'
+    },
+    {
+      id: 'avia',
+      title: 'Авиамоделирование',
+      age: '9–15 лет',
+      teacher: 'Дьяченко Павел Викторович',
+      room: 'Каб. 8 (авиамодельная мастерская)',
+      desc: 'Постройка свободнолетающих и радиоуправляемых моделей самолётов. Подготовка к соревнованиям по авиамодельному спорту.',
+      icon: 'plane'
+    },
+    {
+      id: 'ntm',
+      title: 'Начальное техническое моделирование',
+      age: '5–8 лет',
+      teacher: 'Кригер Екатерина Игоревна',
+      room: 'Каб. 3',
+      desc: 'Первые шаги в технике: работа с бумагой, картоном и конструкторами, развитие мелкой моторики и инженерного мышления.',
+      icon: 'blocks'
+    },
+    {
+      id: 'it',
+      title: 'Информационные технологии',
+      age: '10–17 лет',
+      teacher: 'Кондрико Леонид Сергеевич',
+      room: 'Каб. 15 (компьютерный класс)',
+      desc: 'Основы программирования на Python, веб-разработка HTML/CSS/JS, алгоритмы и работа с графикой.',
+      icon: 'code'
+    },
+    {
+      id: '3d',
+      title: '3D-моделирование и прототипирование',
+      age: '12–17 лет',
+      teacher: 'Сериков Артём Валерьевич',
+      room: 'Каб. 15 (компьютерный класс)',
+      desc: 'Трёхмерное моделирование в Tinkercad и Blender, подготовка моделей к печати на 3D-принтере.',
+      icon: 'cube'
+    },
+    {
+      id: 'photo',
+      title: 'Фотостудия «Юный техник»',
+      age: '10–17 лет',
+      teacher: 'Полякова Марина Александровна',
+      room: 'Каб. 5 (фотостудия)',
+      desc: 'Основы фотографии и обработки изображений, съёмка мероприятий станции, создание фотоисторий о кружках.',
+      icon: 'camera'
+    }
+  ];
+
+  const SEED_NEWS = [
+    {
+      id: 'n1',
+      date: '2026-12-10',
+      title: 'Открыта запись в кружки на второе полугодие',
+      text: 'Станция юных техников объявляет дополнительный набор обучающихся в возрасте от 5 до 17 лет по направлениям робототехники, авиамоделирования, информационных технологий и 3D-моделирования. Запись доступна онлайн через форму на сайте или очно в кабинете методиста.',
+      published: true
+    },
+    {
+      id: 'n2',
+      date: '2026-12-06',
+      title: 'Команда СЮТ заняла второе место на краевых соревнованиях по робототехнике',
+      text: 'Воспитанники лаборатории робототехники успешно выступили на краевом этапе соревнований в Краснодаре, заняв второе место в номинации «Сумо роботов». Поздравляем команду и педагога Кондрико Леонида Сергеевича!',
+      published: true
+    },
+    {
+      id: 'n3',
+      date: '2026-11-28',
+      title: 'Экскурсия для будущих юных техников',
+      text: 'Для первоклассников школ станицы Ленинградской была организована увлекательная экскурсионная программа. Ребята осматривали стенды с моделями самолётов, кораблей и действующих роботов, а также попробовали свои силы в сборке простой модели.',
+      published: true
+    },
+    {
+      id: 'n4',
+      date: '2026-11-15',
+      title: 'Подведены итоги конкурса «Техника вокруг нас»',
+      text: 'Завершён муниципальный этап конкурса технического творчества. Всего в конкурсе приняли участие 87 обучающихся из 12 образовательных организаций района. Победители приглашены на краевой этап.',
+      published: false
+    }
+  ];
+
+  const SEED_SCHEDULE = [
+    { id: 's1', day: 'Понедельник', time: '14:00–15:30', dir: 'robo', room: 'Каб. 12', teacher: 'Кондрико Л. С.' },
+    { id: 's2', day: 'Понедельник', time: '15:40–17:10', dir: 'it', room: 'Каб. 15', teacher: 'Кондрико Л. С.' },
+    { id: 's3', day: 'Вторник', time: '14:00–15:00', dir: 'ntm', room: 'Каб. 3', teacher: 'Кригер Е. И.' },
+    { id: 's4', day: 'Вторник', time: '15:10–16:40', dir: 'avia', room: 'Каб. 8', teacher: 'Дьяченко П. В.' },
+    { id: 's5', day: 'Среда', time: '14:00–15:30', dir: '3d', room: 'Каб. 15', teacher: 'Сериков А. В.' },
+    { id: 's6', day: 'Четверг', time: '14:00–15:30', dir: 'robo', room: 'Каб. 12', teacher: 'Кондрико Л. С.' },
+    { id: 's7', day: 'Четверг', time: '16:00–17:30', dir: 'photo', room: 'Каб. 5', teacher: 'Полякова М. А.' },
+    { id: 's8', day: 'Пятница', time: '14:00–15:30', dir: 'it', room: 'Каб. 15', teacher: 'Кондрико Л. С.' },
+    { id: 's9', day: 'Пятница', time: '15:40–17:00', dir: 'avia', room: 'Каб. 8', teacher: 'Дьяченко П. В.' },
+    { id: 's10', day: 'Суббота', time: '10:00–11:30', dir: '3d', room: 'Каб. 15', teacher: 'Сериков А. В.' },
+    { id: 's11', day: 'Суббота', time: '12:00–13:30', dir: 'ntm', room: 'Каб. 3', teacher: 'Кригер Е. И.' }
+  ];
+
+  const SEED_APPS = [
+    { id: 1, child: 'Иванов Дмитрий Сергеевич', age: 9, dir: 'robo', parent: 'Иванова Ольга Петровна', phone: '+7 (918) 312-45-67', email: 'ivanova.olga@example.ru', comment: 'Ребёнок интересуется конструкторами LEGO.', status: 'new', created: '2026-12-11T10:24:00' },
+    { id: 2, child: 'Петрова Анна Викторовна', age: 12, dir: '3d', parent: 'Петров Виктор Ильич', phone: '+7 (903) 445-89-10', email: 'petrov.vi@example.ru', comment: '', status: 'accepted', created: '2026-12-10T14:02:00' },
+    { id: 3, child: 'Сидоров Максим Андреевич', age: 10, dir: 'avia', parent: 'Сидорова Елена Николаевна', phone: '+7 (961) 223-11-45', email: 'sidorova.en@example.ru', comment: 'Хочет заниматься авиамоделированием со второго полугодия.', status: 'new', created: '2026-12-12T09:41:00' },
+    { id: 4, child: 'Кузнецова Мария Дмитриевна', age: 7, dir: 'ntm', parent: 'Кузнецов Дмитрий Степанович', phone: '+7 (918) 552-30-21', email: 'kuznetsov.ds@example.ru', comment: '', status: 'accepted', created: '2026-12-09T16:18:00' }
+  ];
+
+  const SEED_LOG = [
+    { time: '2026-12-10T08:12:00', user: 'admin', action: 'Обновление ядра CMS до версии 6.4.3' },
+    { time: '2026-12-10T08:31:00', user: 'admin', action: 'Настроено резервное копирование (UpdraftPlus, ежедневно 03:00)' },
+    { time: '2026-12-11T11:05:00', user: 'methodist', action: 'Создан раздел «Расписание занятий»' }
+  ];
+
+  function seed() {
+    const data = {
+      news: JSON.parse(JSON.stringify(SEED_NEWS)),
+      schedule: JSON.parse(JSON.stringify(SEED_SCHEDULE)),
+      applications: JSON.parse(JSON.stringify(SEED_APPS)),
+      log: JSON.parse(JSON.stringify(SEED_LOG)),
+      nextAppId: 5,
+      nextNewsId: 5,
+      nextScheduleId: 12
+    };
+    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    return data;
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(DATA_KEY);
+      if (!raw) return seed();
+      const data = JSON.parse(raw);
+      if (!data.news || !data.schedule || !data.applications || !data.log) return seed();
+      return data;
+    } catch (e) {
+      return seed();
+    }
+  }
+
+  function save(data) {
+    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+  }
+
+  function addLog(data, action, user) {
+    data.log.unshift({
+      time: new Date().toISOString(),
+      user: user || 'admin',
+      action: action
+    });
+    if (data.log.length > 200) data.log.length = 200;
+  }
+
+  /* ---------- публичный API ---------- */
+  return {
+    DIRECTIONS: DIRECTIONS,
+    dirById: function (id) {
+      return DIRECTIONS.find(function (d) { return d.id === id; }) || null;
+    },
+    load: load,
+    save: save,
+    addLog: addLog,
+
+    /* заявки */
+    addApplication: function (app) {
+      const data = load();
+      app.id = data.nextAppId++;
+      app.status = 'new';
+      app.created = new Date().toISOString();
+      data.applications.unshift(app);
+      addLog(data, 'Принята заявка № ' + app.id + ' — ' + app.child + ' (' + ((this.dirById(app.dir) || {}).title || '') + ')', 'site');
+      save(data);
+      return app;
+    },
+    setApplicationStatus: function (id, status) {
+      const data = load();
+      const app = data.applications.find(function (a) { return a.id === id; });
+      if (!app) return false;
+      app.status = status;
+      const names = { accepted: 'Принята', declined: 'Отклонена', new: 'Новая' };
+      addLog(data, 'Заявка № ' + id + ' (' + app.child + ') — статус: ' + names[status]);
+      save(data);
+      return true;
+    },
+    deleteApplication: function (id) {
+      const data = load();
+      const idx = data.applications.findIndex(function (a) { return a.id === id; });
+      if (idx < 0) return false;
+      addLog(data, 'Удалена заявка № ' + id + ' (' + data.applications[idx].child + ')');
+      data.applications.splice(idx, 1);
+      save(data);
+      return true;
+    },
+
+    /* новости */
+    saveNews: function (item) {
+      const data = load();
+      if (item.id) {
+        const idx = data.news.findIndex(function (n) { return n.id === item.id; });
+        if (idx >= 0) data.news[idx] = item;
+        addLog(data, 'Изменена новость: ' + item.title);
+      } else {
+        item.id = 'n' + data.nextNewsId++;
+        data.news.unshift(item);
+        addLog(data, 'Добавлена новость: ' + item.title);
+      }
+      save(data);
+      return item;
+    },
+    deleteNews: function (id) {
+      const data = load();
+      const idx = data.news.findIndex(function (n) { return n.id === id; });
+      if (idx < 0) return false;
+      addLog(data, 'Удалена новость: ' + data.news[idx].title);
+      data.news.splice(idx, 1);
+      save(data);
+      return true;
+    },
+
+    /* расписание */
+    saveLesson: function (item) {
+      const data = load();
+      if (item.id) {
+        const idx = data.schedule.findIndex(function (s) { return s.id === item.id; });
+        if (idx >= 0) data.schedule[idx] = item;
+        addLog(data, 'Изменено занятие: ' + item.day + ', ' + item.time + ' — ' + ((this.dirById(item.dir) || {}).title || ''));
+      } else {
+        item.id = 's' + data.nextScheduleId++;
+        data.schedule.push(item);
+        addLog(data, 'Добавлено занятие: ' + item.day + ', ' + item.time + ' — ' + ((this.dirById(item.dir) || {}).title || ''));
+      }
+      save(data);
+      return item;
+    },
+    deleteLesson: function (id) {
+      const data = load();
+      const idx = data.schedule.findIndex(function (s) { return s.id === id; });
+      if (idx < 0) return false;
+      addLog(data, 'Удалено занятие: ' + data.schedule[idx].day + ', ' + data.schedule[idx].time);
+      data.schedule.splice(idx, 1);
+      save(data);
+      return true;
+    },
+
+    /* журнал */
+    clearLog: function () {
+      const data = load();
+      data.log = [];
+      save(data);
+    },
+    resetAll: function () {
+      return seed();
+    },
+
+    /* авторизация (демо) */
+    login: function (login, password) {
+      if (login === 'admin' && password === 'sut2026') {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ user: 'admin', ts: Date.now() }));
+        const data = load();
+        addLog(data, 'Выполнен вход в панель администратора');
+        save(data);
+        return true;
+      }
+      if (login === 'methodist' && password === 'sut2026') {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ user: 'methodist', ts: Date.now() }));
+        const data = load();
+        addLog(data, 'Выполнен вход в панель (методист)');
+        save(data);
+        return true;
+      }
+      return false;
+    },
+    logout: function () {
+      localStorage.removeItem(AUTH_KEY);
+    },
+    currentUser: function () {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (Date.now() - s.ts > 24 * 3600 * 1000) { this.logout(); return null; }
+        return s.user;
+      } catch (e) { return null; }
+    }
+  };
+})();
+
+</script>
+<script>
+/* ============================================================
+   app.js — логика публичной части сайта СЮТ
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  const ICONS = {
+    robot: '\u{1F916}',
+    plane: '\u2708',
+    blocks: '\u25A6',
+    code: '</>',
+    cube: '\u25A4',
+    camera: '\u{1F4F7}'
+  };
+
+  const DAYS_ORDER = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+
+  /* ---------- Направления ---------- */
+  function renderDirections() {
+    const grid = document.getElementById('dirGrid');
+    if (!grid) return;
+    grid.innerHTML = SUT.DIRECTIONS.map(function (d) {
+      return '<article class="dir-card">' +
+        '<div class="dir-icon">' + (ICONS[d.icon] || '\u25A6') + '</div>' +
+        '<h3>' + d.title + '</h3>' +
+        '<div class="dir-meta"><span class="tag">' + d.age + '</span><span class="tag orange">' + d.room + '</span></div>' +
+        '<p>' + d.desc + '</p>' +
+        '<div class="dir-teacher"><b>Педагог:</b> ' + d.teacher + '</div>' +
+        '</article>';
+    }).join('');
+  }
+
+  /* ---------- Расписание ---------- */
+  function renderSchedule() {
+    const body = document.getElementById('scheduleBody');
+    if (!body) return;
+    const data = SUT.load();
+    const sorted = data.schedule.slice().sort(function (a, b) {
+      const di = function (x) { return DAYS_ORDER.indexOf(x.day); };
+      const t = function (x) { return x.time.split('—')[0]; };
+      if (di(a) !== di(b)) return di(a) - di(b);
+      return t(a).localeCompare(t(b));
+    });
+    body.innerHTML = sorted.length ? sorted.map(function (s) {
+      const d = SUT.dirById(s.dir);
+      return '<tr>' +
+        '<td><b>' + s.day + '</b></td>' +
+        '<td>' + s.time + '</td>' +
+        '<td>' + (d ? d.title : '—') + '</td>' +
+        '<td>' + s.room + '</td>' +
+        '<td>' + s.teacher + '</td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="5">Расписание пока не заполнено</td></tr>';
+  }
+
+  /* ---------- Новости (только опубликованные) ---------- */
+  function fmtDate(iso) {
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const parts = iso.split('-');
+    if (parts.length < 3) return iso;
+    return Number(parts[2]) + ' ' + months[Number(parts[1]) - 1] + ' ' + parts[0];
+  }
+
+  function renderNews() {
+    const grid = document.getElementById('newsGrid');
+    if (!grid) return;
+    const data = SUT.load();
+    const published = data.news.filter(function (n) { return n.published; });
+    grid.innerHTML = published.length ? published.map(function (n) {
+      return '<article class="news-card">' +
+        '<div class="news-date">' + fmtDate(n.date) + '</div>' +
+        '<h3>' + n.title + '</h3>' +
+        '<p>' + n.text + '</p>' +
+        '</article>';
+    }).join('') : '<p style="color:var(--muted)">Новостей пока нет — загляните позже.</p>';
+  }
+
+  /* ---------- Форма записи ---------- */
+  function initApplyForm() {
+    const form = document.getElementById('applyForm');
+    if (!form) return;
+
+    const sel = document.getElementById('f_dir');
+    SUT.DIRECTIONS.forEach(function (d) {
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = d.title + ' (' + d.age + ')';
+      sel.appendChild(opt);
+    });
+
+    const fields = {
+      child: document.getElementById('f_child'),
+      age: document.getElementById('f_age'),
+      dir: document.getElementById('f_dir'),
+      parent: document.getElementById('f_parent'),
+      phone: document.getElementById('f_phone'),
+      email: document.getElementById('f_email'),
+      comment: document.getElementById('f_comment')
+    };
+
+    function setInvalid(input, bad) {
+      input.classList.toggle('invalid', !!bad);
+      const wrap = input.closest('.field');
+      if (wrap) wrap.classList.toggle('has-error', !!bad);
+    }
+
+    function digits(s) { return (s.match(/\d/g) || []).length; }
+
+    function validate() {
+      let ok = true;
+      const child = fields.child.value.trim();
+      const badChild = child.split(/\s+/).filter(Boolean).length < 2;
+      setInvalid(fields.child, badChild); ok = ok && !badChild;
+
+      const age = Number(fields.age.value);
+      const badAge = !age || age < 5 || age > 18;
+      setInvalid(fields.age, badAge); ok = ok && !badAge;
+
+      const badDir = !fields.dir.value;
+      setInvalid(fields.dir, badDir); ok = ok && !badDir;
+
+      const parent = fields.parent.value.trim();
+      const badParent = parent.split(/\s+/).filter(Boolean).length < 2;
+      setInvalid(fields.parent, badParent); ok = ok && !badParent;
+
+      const badPhone = digits(fields.phone.value) < 10;
+      setInvalid(fields.phone, badPhone); ok = ok && !badPhone;
+
+      const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.email.value.trim());
+      setInvalid(fields.email, badEmail); ok = ok && !badEmail;
+
+      return ok;
+    }
+
+    /* подсветка ошибок при вводе */
+    Object.keys(fields).forEach(function (k) {
+      fields[k].addEventListener('input', function () {
+        if (fields[k].classList.contains('invalid')) validate();
+      });
+      fields[k].addEventListener('change', function () {
+        if (fields[k].classList.contains('invalid')) validate();
+      });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const note = document.getElementById('applyNote');
+      if (!validate()) {
+        note.textContent = 'Проверьте выделенные поля';
+        note.style.color = '#d63636';
+        return;
+      }
+      note.textContent = '';
+      const app = SUT.addApplication({
+        child: fields.child.value.trim(),
+        age: Number(fields.age.value),
+        dir: fields.dir.value,
+        parent: fields.parent.value.trim(),
+        phone: fields.phone.value.trim(),
+        email: fields.email.value.trim(),
+        comment: fields.comment.value.trim()
+      });
+      form.style.display = 'none';
+      const box = document.getElementById('successBox');
+      document.getElementById('successNum').textContent = '\u2116 ' + app.id;
+      box.classList.add('visible');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.getElementById('againBtn').addEventListener('click', function () {
+      form.reset();
+      form.style.display = '';
+      document.getElementById('successBox').classList.remove('visible');
+    });
+  }
+
+  /* ---------- подсветка активного пункта меню ---------- */
+  function initNav() {
+    const links = document.querySelectorAll('.main-nav a[href^="#"]');
+    const sections = [];
+    links.forEach(function (a) {
+      const sec = document.querySelector(a.getAttribute('href'));
+      if (sec) sections.push({ a: a, sec: sec });
+    });
+    if (!sections.length) return;
+    window.addEventListener('scroll', function () {
+      let current = sections[0];
+      sections.forEach(function (item) {
+        if (window.scrollY + 120 >= item.sec.offsetTop) current = item;
+      });
+      links.forEach(function (a) { a.classList.remove('active'); });
+      if (current) current.a.classList.add('active');
+    }, { passive: true });
+  }
+
+  /* ---------- старт ---------- */
+  renderDirections();
+  renderSchedule();
+  renderNews();
+  initApplyForm();
+  initNav();
+
+  /* обновление при возврате на вкладку (после правок в админке) */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { renderSchedule(); renderNews(); }
+  });
+  window.addEventListener('storage', function () { renderSchedule(); renderNews(); });
+})();
+
+</script>
+<script>
+/* ============================================================
+   admin.js — логика панели управления сайтом СЮТ
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  const $ = function (id) { return document.getElementById(id); };
+  const DAYS_ORDER = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+  const STATUS = {
+    new: { label: 'Новая', cls: 'status-new' },
+    accepted: { label: 'Принята', cls: 'status-accepted' },
+    declined: { label: 'Отклонена', cls: 'status-declined' }
+  };
+
+  /* ---------- тост ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('visible'); }, 2600);
+  }
+
+  /* ---------- модальное окно ---------- */
+  let modalOkHandler = null;
+  function openModal(title, bodyHtml, onOk, okLabel) {
+    $('modalTitle').textContent = title;
+    $('modalBody').innerHTML = bodyHtml;
+    $('modalOk').textContent = okLabel || 'Сохранить';
+    modalOkHandler = onOk;
+    $('modalOverlay').classList.add('visible');
+  }
+  function closeModal() {
+    $('modalOverlay').classList.remove('visible');
+    modalOkHandler = null;
+  }
+  $('modalCancel').addEventListener('click', closeModal);
+  $('modalOverlay').addEventListener('click', function (e) {
+    if (e.target === $('modalOverlay')) closeModal();
+  });
+  $('modalOk').addEventListener('click', function () {
+    if (modalOkHandler) { const r = modalOkHandler(); if (r === false) return; }
+    closeModal();
+  });
+
+  /* ---------- авторизация ---------- */
+  function showLogin() {
+    $('loginScreen').style.display = '';
+    $('adminScreen').style.display = 'none';
+  }
+  function showAdmin(user) {
+    $('loginScreen').style.display = 'none';
+    $('adminScreen').style.display = '';
+    $('whoUser').textContent = user === 'admin' ? 'Администратор' : 'Методист';
+    $('whoRole').textContent = user === 'admin' ? 'полный доступ' : 'заявки и расписание';
+    renderAll();
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const ok = SUT.login($('l_user').value.trim(), $('l_pass').value);
+    if (!ok) {
+      $('loginError').classList.add('visible');
+      return;
+    }
+    $('loginError').classList.remove('visible');
+    $('l_pass').value = '';
+    showAdmin(SUT.currentUser());
+  });
+
+  $('m-logout').addEventListener('click', function () {
+    SUT.logout();
+    showLogin();
+  });
+
+  /* ---------- навигация по вкладкам ---------- */
+  const TABS = ['dash', 'apps', 'sched', 'news', 'log'];
+  function openTab(name) {
+    TABS.forEach(function (t) {
+      $('p-' + t).hidden = t !== name;
+      $('m-' + t).classList.toggle('active', t === name);
+    });
+  }
+  TABS.forEach(function (t) {
+    $('m-' + t).addEventListener('click', function () { openTab(t); });
+  });
+  $('dashToApps').addEventListener('click', function () { openTab('apps'); });
+
+  /* ---------- helpers ---------- */
+  function fmtDateTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return iso || '';
+    const p = function (n) { return String(n).padStart(2, '0'); };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /* ---------- обзор ---------- */
+  function renderDash() {
+    const data = SUT.load();
+    $('tNew').textContent = data.applications.filter(function (a) { return a.status === 'new'; }).length;
+    $('tAccepted').textContent = data.applications.filter(function (a) { return a.status === 'accepted'; }).length;
+    $('tLessons').textContent = data.schedule.length;
+    $('tNews').textContent = data.news.filter(function (n) { return n.published; }).length;
+
+    const badge = $('appsBadge');
+    const newCount = data.applications.filter(function (a) { return a.status === 'new'; }).length;
+    badge.textContent = String(newCount);
+    badge.style.display = newCount > 0 ? '' : 'none';
+
+    $('dashApps').innerHTML = data.applications.slice(0, 5).map(function (a) {
+      const d = SUT.dirById(a.dir);
+      return '<tr><td>' + a.id + '</td><td><b>' + a.child + '</b></td>' +
+        '<td>' + (d ? d.title : '—') + '</td>' +
+        '<td><span class="status-pill ' + STATUS[a.status].cls + '">' + STATUS[a.status].label + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="4">Заявок пока нет</td></tr>';
+  }
+
+  /* ---------- заявки ---------- */
+  function renderApps() {
+    const body = $('appsBody');
+    const data = SUT.load();
+    body.innerHTML = data.applications.length ? data.applications.map(function (a) {
+      const d = SUT.dirById(a.dir);
+      return '<tr>' +
+        '<td>' + a.id + '</td>' +
+        '<td><b>' + a.child + '</b><br><span style="font-size:12px;color:var(--muted)">' + fmtDateTime(a.created) + '</span></td>' +
+        '<td>' + a.age + '</td>' +
+        '<td>' + (d ? d.title : '—') + '</td>' +
+        '<td>' + a.parent + '<br><span style="font-size:12px;color:var(--muted)">' + a.email + '</span></td>' +
+        '<td>' + a.phone + '</td>' +
+        '<td><span class="status-pill ' + STATUS[a.status].cls + '">' + STATUS[a.status].label + '</span></td>' +
+        '<td style="white-space:nowrap">' +
+        (a.status === 'new' ? '<button class="mini-btn ok" data-act="accept" data-id="' + a.id + '">Принять</button> ' : '') +
+        (a.status !== 'declined' ? '<button class="mini-btn" data-act="decline" data-id="' + a.id + '">Отклонить</button> ' : '') +
+        '<button class="mini-btn danger" data-act="del" data-id="' + a.id + '">Удалить</button>' +
+        '</td></tr>';
+    }).join('') : '<tr><td colspan="8">Заявок нет — отправьте заявку на сайте для проверки</td></tr>';
+  }
+
+  $('appsBody').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    const act = btn.dataset.act;
+    if (act === 'accept') { SUT.setApplicationStatus(id, 'accepted'); toast('Заявка № ' + id + ' принята'); }
+    if (act === 'decline') { SUT.setApplicationStatus(id, 'declined'); toast('Заявка № ' + id + ' отклонена'); }
+    if (act === 'del') {
+      openModal('Удаление заявки', '<p style="font-size:14.5px">Удалить заявку № ' + id + '? Действие нельзя отменить.</p>', function () {
+        SUT.deleteApplication(id);
+        toast('Заявка № ' + id + ' удалена');
+        renderAll();
+      }, 'Удалить');
+      $('modalOk').className = 'btn btn-danger';
+      return;
+    }
+    renderAll();
+  });
+  $('modalCancel').addEventListener('click', function () { $('modalOk').className = 'btn btn-primary'; });
+
+  /* экспорт CSV (аналог выгрузки XLSX из ТЗ) */
+  $('exportCsv').addEventListener('click', function () {
+    const data = SUT.load();
+    const rows = [['№', 'Ребёнок', 'Возраст', 'Направление', 'Родитель', 'Телефон', 'E-mail', 'Статус', 'Дата']];
+    data.applications.forEach(function (a) {
+      rows.push([a.id, a.child, a.age, (SUT.dirById(a.dir) || {}).title || '', a.parent, a.phone, a.email,
+        STATUS[a.status].label, fmtDateTime(a.created)]);
+    });
+    const csv = '\ufeff' + rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';');
+    }).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Заявки_СЮТ.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('Файл «Заявки_СЮТ.csv» сохранён');
+  });
+
+  /* ---------- расписание ---------- */
+  function renderSched() {
+    const body = $('schedBody');
+    const data = SUT.load();
+    const sorted = data.schedule.slice().sort(function (a, b) {
+      const di = function (x) { return DAYS_ORDER.indexOf(x.day); };
+      if (di(a) !== di(b)) return di(a) - di(b);
+      return a.time.localeCompare(b.time);
+    });
+    body.innerHTML = sorted.length ? sorted.map(function (s) {
+      const d = SUT.dirById(s.dir);
+      return '<tr><td><b>' + s.day + '</b></td><td>' + s.time + '</td>' +
+        '<td>' + (d ? d.title : '—') + '</td><td>' + s.room + '</td><td>' + s.teacher + '</td>' +
+        '<td style="white-space:nowrap">' +
+        '<button class="mini-btn" data-act="edit" data-id="' + s.id + '">Изменить</button> ' +
+        '<button class="mini-btn danger" data-act="del" data-id="' + s.id + '">Удалить</button>' +
+        '</td></tr>';
+    }).join('') : '<tr><td colspan="6">Расписание пусто</td></tr>';
+  }
+
+  function lessonForm(l) {
+    l = l || {};
+    const opts = SUT.DIRECTIONS.map(function (d) {
+      return '<option value="' + d.id + '"' + (l.dir === d.id ? ' selected' : '') + '>' + d.title + '</option>';
+    }).join('');
+    const dayOpts = DAYS_ORDER.map(function (d) {
+      return '<option value="' + d + '"' + (l.day === d ? ' selected' : '') + '>' + d + '</option>';
+    }).join('');
+    return '<div class="field"><label>День недели</label><select id="mf_day">' + dayOpts + '</select></div>' +
+      '<div class="form-row">' +
+      '<div class="field"><label>Начало</label><input type="time" id="mf_start" value="' + (l.time ? l.time.split('—')[0] : '14:00') + '"></div>' +
+      '<div class="field"><label>Окончание</label><input type="time" id="mf_end" value="' + (l.time ? l.time.split('—')[1] : '15:30') + '"></div>' +
+      '</div>' +
+      '<div class="field"><label>Направление</label><select id="mf_dir">' + opts + '</select></div>' +
+      '<div class="form-row">' +
+      '<div class="field"><label>Кабинет</label><input type="text" id="mf_room" value="' + (l.room || 'Каб. 12') + '"></div>' +
+      '<div class="field"><label>Педагог</label><input type="text" id="mf_teacher" value="' + (l.teacher || 'Кондрико Л. С.') + '"></div>' +
+      '</div>';
+  }
+
+  function readLessonForm() {
+    const start = $('mf_start').value || '14:00';
+    const end = $('mf_end').value || '15:30';
+    return {
+      day: $('mf_day').value,
+      time: start + '—' + end,
+      dir: $('mf_dir').value,
+      room: $('mf_room').value.trim() || '—',
+      teacher: $('mf_teacher').value.trim() || '—'
+    };
+  }
+
+  $('addLesson').addEventListener('click', function () {
+    openModal('Добавить занятие', lessonForm(null), function () {
+      SUT.saveLesson(readLessonForm());
+      toast('Занятие добавлено');
+      renderAll();
+    });
+  });
+
+  $('schedBody').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.dataset.act === 'edit') {
+      const l = SUT.load().schedule.find(function (x) { return x.id === id; });
+      if (!l) return;
+      openModal('Изменить занятие', lessonForm(l), function () {
+        const upd = Object.assign({}, l, readLessonForm());
+        SUT.saveLesson(upd);
+        toast('Занятие изменено');
+        renderAll();
+      });
+    } else {
+      openModal('Удаление занятия', '<p style="font-size:14.5px">Удалить занятие ' + l2s(id) + '? Действие нельзя отменить.</p>', function () {
+        SUT.deleteLesson(id);
+        toast('Занятие удалено');
+        renderAll();
+      }, 'Удалить');
+      $('modalOk').className = 'btn btn-danger';
+    }
+  });
+
+  function l2s(id) {
+    const l = SUT.load().schedule.find(function (x) { return x.id === id; });
+    return l ? (l.day + ', ' + l.time) : '';
+  }
+
+  /* ---------- новости ---------- */
+  function renderNews() {
+    const body = $('newsBody');
+    const data = SUT.load();
+    body.innerHTML = data.news.length ? data.news.map(function (n) {
+      return '<tr><td>' + n.date + '</td><td><b>' + n.title + '</b><br>' +
+        '<span style="font-size:12px;color:var(--muted)">' + n.text.slice(0, 90) + (n.text.length > 90 ? '…' : '') + '</span></td>' +
+        '<td><span class="status-pill ' + (n.published ? 'status-accepted' : 'status-new') + '">' +
+        (n.published ? 'Опубликовано' : 'Черновик') + '</span></td>' +
+        '<td style="white-space:nowrap">' +
+        '<button class="mini-btn" data-act="pub" data-id="' + n.id + '">' + (n.published ? 'В черновик' : 'Опубликовать') + '</button> ' +
+        '<button class="mini-btn" data-act="edit" data-id="' + n.id + '">Изменить</button> ' +
+        '<button class="mini-btn danger" data-act="del" data-id="' + n.id + '">Удалить</button>' +
+        '</td></tr>';
+    }).join('') : '<tr><td colspan="4">Новостей нет</td></tr>';
+  }
+
+  function newsForm(n) {
+    n = n || { date: new Date().toISOString().slice(0, 10), published: true };
+    return '<div class="form-row">' +
+      '<div class="field"><label>Дата</label><input type="date" id="nf_date" value="' + (n.date || '') + '"></div>' +
+      '<div class="field"><label>Статус</label><select id="nf_pub">' +
+      '<option value="1"' + (n.published ? ' selected' : '') + '>Опубликовано</option>' +
+      '<option value="0"' + (!n.published ? ' selected' : '') + '>Черновик</option>' +
+      '</select></div></div>' +
+      '<div class="field"><label>Заголовок</label><input type="text" id="nf_title" value="' + escAttr(n.title || '') + '" placeholder="О чём новость"></div>' +
+      '<div class="field"><label>Текст новости</label><textarea id="nf_text" rows="6" placeholder="Полный текст публикации">' + escHtml(n.text || '') + '</textarea></div>';
+  }
+
+  function escAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function readNewsForm() {
+    return {
+      date: $('nf_date').value || new Date().toISOString().slice(0, 10),
+      title: $('nf_title').value.trim(),
+      text: $('nf_text').value.trim(),
+      published: $('nf_pub').value === '1'
+    };
+  }
+
+  $('addNews').addEventListener('click', function () {
+    openModal('Добавить новость', newsForm(null), function () {
+      const item = readNewsForm();
+      if (!item.title) { toast('Укажите заголовок новости'); return false; }
+      SUT.saveNews(item);
+      toast('Новость добавлена');
+      renderAll();
+    });
+  });
+
+  $('newsBody').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const data = SUT.load();
+    const n = data.news.find(function (x) { return x.id === id; });
+    if (!n) return;
+    if (btn.dataset.act === 'pub') {
+      n.published = !n.published;
+      SUT.saveNews(n);
+      toast(n.published ? 'Новость опубликована' : 'Новость отправлена в черновик');
+      renderAll();
+    } else if (btn.dataset.act === 'edit') {
+      openModal('Изменить новость', newsForm(n), function () {
+        const upd = Object.assign({}, n, readNewsForm());
+        if (!upd.title) { toast('Укажите заголовок новости'); return false; }
+        SUT.saveNews(upd);
+        toast('Новость изменена');
+        renderAll();
+      });
+    } else {
+      openModal('Удаление новости', '<p style="font-size:14.5px">Удалить новость «' + escHtml(n.title) + '»? Действие нельзя отменить.</p>', function () {
+        SUT.deleteNews(id);
+        toast('Новость удалена');
+        renderAll();
+      }, 'Удалить');
+      $('modalOk').className = 'btn btn-danger';
+    }
+  });
+
+  /* ---------- журнал ---------- */
+  function renderLog() {
+    const data = SUT.load();
+    $('logList').innerHTML = data.log.length ? data.log.map(function (l) {
+      return '<div class="log-line"><span class="t">' + fmtDateTime(l.time) + '</span>' +
+        '<span class="u">' + escHtml(l.user) + '</span>' +
+        '<span>' + escHtml(l.action) + '</span></div>';
+    }).join('') : '<p style="color:var(--muted);font-size:14px">Журнал пуст</p>';
+  }
+
+  $('clearLog').addEventListener('click', function () {
+    openModal('Очистка журнала', '<p style="font-size:14.5px">Очистить журнал изменений? Все записи будут удалены.</p>', function () {
+      SUT.clearLog();
+      toast('Журнал очищен');
+      renderAll();
+    }, 'Очистить');
+    $('modalOk').className = 'btn btn-danger';
+  });
+
+  $('resetData').addEventListener('click', function () {
+    openModal('Сброс данных', '<p style="font-size:14.5px">Вернуть демонстрационные данные? Все заявки, новости и изменения расписания будут удалены.</p>', function () {
+      SUT.resetAll();
+      toast('Данные сброшены к демо-версии');
+      renderAll();
+    }, 'Сбросить');
+    $('modalOk').className = 'btn btn-danger';
+  });
+
+  /* ---------- рендер и старт ---------- */
+  function renderAll() {
+    renderDash();
+    renderApps();
+    renderSched();
+    renderNews();
+    renderLog();
+  }
+
+  const user = SUT.currentUser();
+  if (user) { showAdmin(user); openTab('dash'); } else { showLogin(); }
+
+  /* синхронизация между вкладками */
+  window.addEventListener('storage', function () { renderAll(); });
+})();
+
+</script>
+<script>
+
+/* ============================================================
+   router.js — переключение «Сайт <-> Панель управления» в одном файле:
+   #admin — панель, остальные якоря и пустой хэш — публичный сайт
+   ============================================================ */
+(function () {
+  'use strict';
+  function apply() {
+    var isAdmin = location.hash === '#admin';
+    document.getElementById('siteView').style.display = isAdmin ? 'none' : 'block';
+    document.getElementById('adminView').style.display = isAdmin ? 'block' : 'none';
+    document.body.classList.toggle('admin-mode', isAdmin);
+    if (isAdmin) {
+      window.scrollTo(0, 0);
+    } else if (location.hash.length > 1) {
+      var el = document.querySelector(location.hash);
+      if (el) el.scrollIntoView();
+    }
+    /* при возврате на сайт перерисовываем расписание и новости
+       (в многофайловой версии это делала перезагрузка страницы) */
+    if (!isAdmin) document.dispatchEvent(new Event('visibilitychange'));
+  }
+  window.addEventListener('hashchange', apply);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', apply);
+  } else {
+    apply();
+  }
+})();
+
+</script>
+</body>
+</html>
