@@ -1904,9 +1904,20 @@ SUT.cloud = (function () {
   function sbHeaders(auth) {
     const h = {
       'apikey': cfg.key,
-      'Authorization': 'Bearer ' + (auth && sessionToken() ? sessionToken() : cfg.key),
       'Content-Type': 'application/json'
     };
+    /*
+      Supabase sb_publishable_* — это API key, а не JWT.
+      Его передаём только в apikey. Authorization добавляем:
+      - с access_token пользователя, если есть активная сессия;
+      - со старым anon JWT для совместимости со старыми ключами.
+    */
+    const token = auth ? sessionToken() : null;
+    if (token) {
+      h['Authorization'] = 'Bearer ' + token;
+    } else if (!/^sb_publishable_/i.test(String(cfg.key || ''))) {
+      h['Authorization'] = 'Bearer ' + cfg.key;
+    }
     return h;
   }
   function sbUpsertHeaders() {
