@@ -1422,7 +1422,7 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
         <div class="panel-head"><h3>Как подключить базу данных</h3></div>
         <div class="db-hint">
           <p>1. Создайте бесплатный проект на supabase.com. В разделе SQL → New query вставьте схему из файла «СЮТ_БД_supabase.sql» и выполните её (Run). В Authentication → Users создайте пользователя admin@lensut.ru с паролем sut2026 — под ним панель входит в базу.</p>
-          <p>2. Скопируйте Project URL (меню слева Integrations → Data API, адрес вида https://xxxx.supabase.co) и публичный ключ Publishable key (sb_publishable_…, раздел API Keys; ранее он назывался anon) — вставьте их выше и нажмите «Сохранить и подключить».</p>
+          <p>2. Скопируйте Project URL (меню слева Integrations → Data API, адрес вида https://xxxx.supabase.co) и публичный ключ Publishable key (sb_publishable_…, раздел API Keys; ранее он назывался anon) — вставьте их выше и нажмите «Сохранить и подключить». Важно: адрес лучше копировать через Ctrl+C, а не набирать вручную — одна лишняя или пропущенная буква даёт ошибку HTTP 401.</p>
           <p>3. Чтобы база работала у всех посетителей сайта (например, на GitHub Pages), нажмите «Код для встраивания» и добавьте полученную строку в файл сайта перед подключением cloud.js, затем перезалейте файл на хостинг.</p>
           <p>Пошаговая инструкция — в файле «ИНСТРУКЦИЯ_База_данных.txt».</p>
         </div>
@@ -1829,10 +1829,39 @@ SUT.cloud = (function () {
   let lastPushed = {};   /* снимки таблиц для «дirty»-проверки */
 
   /* ---------- настройки ---------- */
+  /* частая ошибка — в адрес вставляют /rest/v1 (или слэш на конце):
+     чистим и при подключении, и при каждом запуске страницы —
+     тогда исправляется и уже сохранённый в браузере адрес */
+  function normalizeUrl(raw) {
+    return String(raw || '').trim()
+      .replace(/\/+$/, '')
+      .replace(/\/rest\/v1\/?$/i, '')
+      .replace(/\/+$/, '');
+  }
+  /* частая ошибка №2 — опечатка в адресе проекта, набранном вручную
+     (лишняя буква, пропущенная буква). Один ключ выдаётся ровно одному
+     проекту: если ключ совпадает со вшитым в сайт, а адрес — нет,
+     значит в адресе опечатка. Подставляем точный адрес из вшитых
+     настроек — то же самое делает кнопка «Восстановить вшитые». */
+  function fixTypoUrl(c) {
+    const def = window.SUT_CLOUD_DEFAULT || {};
+    if (c && c.provider === 'supabase' && def.key && def.url &&
+        c.key === def.key && normalizeUrl(c.url) !== normalizeUrl(def.url)) {
+      c.url = normalizeUrl(def.url);
+    }
+    return c;
+  }
   function loadCfg() {
     try {
       const raw = localStorage.getItem(CFG_KEY);
-      if (raw) return Object.assign({}, window.SUT_CLOUD_DEFAULT, JSON.parse(raw));
+      if (raw) {
+        let c = Object.assign({}, window.SUT_CLOUD_DEFAULT, JSON.parse(raw));
+        if (c.provider === 'supabase') {
+          c.url = normalizeUrl(c.url);
+          c = fixTypoUrl(c);
+        }
+        return c;
+      }
     } catch (e) { /* повреждённые настройки игнорируем */ }
     return Object.assign({}, window.SUT_CLOUD_DEFAULT);
   }
@@ -2029,6 +2058,14 @@ SUT.cloud = (function () {
     return Array.isArray(json) ? json.map(toLocal) : [];
   }
 
+  /* --- понятное сообщение при полном отсутствии связи (HTTP 0) --- */
+  function netMsg(r) {
+    return r.status === 0
+      ? 'нет связи: нет интернета, сайт открыт как локальный файл ' +
+        '(откройте его с GitHub Pages) или мешает антивирус/расширение'
+      : 'HTTP ' + r.status;
+  }
+
   async function sbPull(scope) {
     const authed = state.authed;
     const data = SUT.load();
@@ -2036,9 +2073,9 @@ SUT.cloud = (function () {
     /* публичная часть (анонимно): расписание и опубликованные новости.
        Заявки и журнал анонимно не читаются — персональные данные защищены. */
     const rSched = await sbSelect('schedule', authed);
-    if (!rSched.ok) return fail('Не удалось прочитать расписание (' + (rSched.status || 'сеть') + ')');
+    if (!rSched.ok) return fail('Не удалось прочитать расписание (' + netMsg(rSched) + ')');
     const rNews = await sbSelect('news', authed);
-    if (!rNews.ok) return fail('Не удалось прочитать новости (' + (rNews.status || 'сеть') + ')');
+    if (!rNews.ok) return fail('Не удалось прочитать новости (' + netMsg(rNews) + ')');
 
     const schedRows = toArray(rSched.json, rowToLes);
     const newsRows = toArray(rNews.json, rowToNews);
@@ -2270,11 +2307,8 @@ SUT.cloud = (function () {
   function connect(patch) {
     cfg = Object.assign({}, cfg, patch || {});
     if (cfg.provider === 'supabase') {
-      /* частая ошибка — вставляют адрес вместе с /rest/v1: убираем её автоматически */
-      cfg.url = String(cfg.url || '').trim()
-        .replace(/\/+$/, '')
-        .replace(/\/rest\/v1\/?$/i, '')
-        .replace(/\/+$/, '');
+      cfg.url = normalizeUrl(cfg.url);
+      cfg = fixTypoUrl(cfg);
     }
     saveCfg();
     state.status = 'off';
@@ -2289,9 +2323,13 @@ SUT.cloud = (function () {
     } else {
       ping = api(cfg.url + '/rest/v1/news?select=id&limit=1', { headers: sbHeaders(false) }).then(function (r) {
         if (!r.ok) {
-          setError(r.status === 404
-            ? 'Supabase: адрес проекта неверен (HTTP 404). Нужен адрес вида https://xxxx.supabase.co — без /rest/v1 на конце'
-            : 'Supabase: адрес или ключ не приняты (HTTP ' + r.status + ')');
+          setError(r.status === 0
+            ? 'Supabase: нет связи (HTTP 0). ' + netMsg(r)
+            : r.status === 404
+              ? 'Supabase: адрес проекта неверен (HTTP 404). Нужен адрес вида https://xxxx.supabase.co — без /rest/v1 на конце'
+              : r.status === 401
+                ? 'Supabase: адрес или ключ не приняты (HTTP 401). Чаще всего это опечатка в адресе, набранном вручную: скопируйте адрес целиком из Supabase (Integrations → Data API), он должен быть вида https://xxxx.supabase.co'
+                : 'Supabase: адрес или ключ не приняты (HTTP ' + r.status + ')');
           return false;
         }
         return restoreAndPull();
