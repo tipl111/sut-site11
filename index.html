@@ -1462,7 +1462,7 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
 window.SUT_CLOUD_DEFAULT = window.SUT_CLOUD_DEFAULT || {
   enabled: true,
   provider: 'supabase',
-  url: 'https://bzkyugxskbbmqfhaifv.supabase.co',
+  url: 'https://bzkvyugxskbbmqfhaifv.supabase.co',
   key: 'sb_publishable_WrL2cxAgreGWhX8gSDh2hw_kZcXDBmV'
 };
 
@@ -2062,7 +2062,9 @@ SUT.cloud = (function () {
   function netMsg(r) {
     return r.status === 0
       ? 'нет связи: нет интернета, сайт открыт как локальный файл ' +
-        '(откройте его с GitHub Pages) или мешает антивирус/расширение'
+        '(откройте его с GitHub Pages), мешает антивирус/расширение ' +
+        'или проект Supabase на паузе/удалён — проверьте в панели ' +
+        'supabase.com, что проект активен (при паузе нажмите Restore project)'
       : 'HTTP ' + r.status;
   }
 
@@ -2328,7 +2330,7 @@ SUT.cloud = (function () {
             : r.status === 404
               ? 'Supabase: адрес проекта неверен (HTTP 404). Нужен адрес вида https://xxxx.supabase.co — без /rest/v1 на конце'
               : r.status === 401
-                ? 'Supabase: адрес или ключ не приняты (HTTP 401). Чаще всего это опечатка в адресе, набранном вручную: скопируйте адрес целиком из Supabase (Integrations → Data API), он должен быть вида https://xxxx.supabase.co'
+                ? 'Supabase: адрес или ключ не приняты (HTTP 401). Скопируйте заново оба значения: адрес проекта — в Supabase кнопка Connect или Project Settings → Data API, ключ — Project Settings → API Keys, строка Publishable key. Копируйте через Ctrl+C, не набирайте вручную'
                 : 'Supabase: адрес или ключ не приняты (HTTP ' + r.status + ')');
           return false;
         }
