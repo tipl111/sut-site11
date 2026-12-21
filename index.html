@@ -1906,16 +1906,12 @@ SUT.cloud = (function () {
       'apikey': cfg.key,
       'Content-Type': 'application/json'
     };
-    /*
-      Supabase sb_publishable_* — это API key, а не JWT.
-      Его передаём только в apikey. Authorization добавляем:
-      - с access_token пользователя, если есть активная сессия;
-      - со старым anon JWT для совместимости со старыми ключами.
-    */
+    // sb_publishable_* — API key, а не JWT: не отправляем его как Bearer.
     const token = auth ? sessionToken() : null;
     if (token) {
       h['Authorization'] = 'Bearer ' + token;
     } else if (!/^sb_publishable_/i.test(String(cfg.key || ''))) {
+      // Совместимость со старыми anon JWT-ключами.
       h['Authorization'] = 'Bearer ' + cfg.key;
     }
     return h;
@@ -1973,8 +1969,11 @@ SUT.cloud = (function () {
       return true;
     }
     clearSession();
-    state.error = 'БД: вход не выполнен (' + (r.status || 'нет связи') +
-      '). Создайте пользователя ' + email + ' в Supabase Authentication.';
+    const detail = r.json && (r.json.msg || r.json.message || r.json.error_description || r.json.error);
+    state.error = 'БД: вход в Supabase не выполнен (HTTP ' + (r.status || 'нет связи') +
+      ')' + (detail ? ': ' + detail : '. Проверьте пароль пользователя ' + email +
+      ' в Supabase Authentication → Users.');
+    emit('status');
     return false;
   }
   async function sbRestoreSession() {
@@ -2168,6 +2167,11 @@ SUT.cloud = (function () {
   }
 
   async function sbPush() {
+    // Запись разрешена только после отдельной успешной авторизации Supabase Auth.
+    if (!state.authed || !sessionFresh() || !sessionToken()) {
+      setError('Выгрузка не выполнена: нет активной сессии Supabase. Выйдите из панели и войдите снова; пароль администратора сайта должен совпадать с паролем admin@lensut.ru в Supabase Auth.');
+      return false;
+    }
     const data = SUT.load();
     const jobs = [];
     const changed = function (key, arr) { return JSON.stringify(arr) !== lastPushed[key]; };
@@ -2371,12 +2375,19 @@ SUT.cloud = (function () {
   }
 
   function adminSignedIn(login, password) {
-    if (!enabled()) return;
-    if (cfg.provider === 'jsonbin') { pull('full'); return; }
-    const email = (login === 'admin' ? 'admin' : login) + '@lensut.ru';
-    sbSignIn(email, password).then(function (ok) {
+    if (!enabled()) return Promise.resolve(false);
+    if (cfg.provider === 'jsonbin') return pull('full');
+
+    // Принимаем как короткий логин admin, так и полный email.
+    const value = String(login || '').trim();
+    const email = value.indexOf('@') >= 0
+      ? value
+      : value + '@lensut.ru';
+
+    return sbSignIn(email, password).then(function (ok) {
       emit('status');
-      if (ok) pull('full');
+      if (!ok) return false;
+      return pull('full');
     });
   }
 
@@ -2729,8 +2740,20 @@ SUT.cloud = (function () {
     $('loginError').classList.remove('visible');
     $('l_pass').value = '';
     showAdmin(SUT.currentUser());
-    /* вход в облачную БД под сервисной учётной записью (см. cloud.js) */
-    if (SUT.cloud) SUT.cloud.adminSignedIn(login, pass);
+    /* Локальный вход и Supabase Auth — разные проверки. Дожидаемся второй
+       и показываем её результат, чтобы администратор видел реальную причину. */
+    if (SUT.cloud) {
+      SUT.cloud.adminSignedIn(login, pass).then(function (cloudOk) {
+        const st = SUT.cloud.statusInfo();
+        if (!cloudOk && st.error) {
+          dbMsg(st.error, true);
+          renderDbStatus();
+        } else if (cloudOk) {
+          dbMsg('Вход в облачную базу выполнен. Можно загружать и выгружать данные.');
+          renderDbStatus();
+        }
+      });
+    }
   });
 
   $('m-logout').addEventListener('click', function () {
