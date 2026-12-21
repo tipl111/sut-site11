@@ -1242,7 +1242,7 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
   <div class="login-card">
     <h2>Вход в панель</h2>
     <p class="sub">Авторизация администратора или методиста станции.</p>
-    <div class="login-error" id="loginError">Неверный логин или пароль. Попробуйте демо-доступ ниже.</div>
+    <div class="login-error" id="loginError">Неверный логин или пароль.</div>
     <form id="loginForm">
       <div class="field">
         <label>Логин</label>
@@ -1255,7 +1255,7 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
       <button class="btn btn-primary" type="submit" style="width:100%">Войти</button>
     </form>
     <div class="login-hint">
-      Демо-доступ: логин <code>admin</code> или <code>methodist</code>, пароль <code>sut2026</code>. Роль «методист» — работа с заявками и расписанием без доступа к настройкам.
+      Введите логин и пароль пользователя Supabase.
     </div>
   </div>
 </div>
@@ -1418,15 +1418,6 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-head"><h3>Как подключить базу данных</h3></div>
-        <div class="db-hint">
-          <p>1. Создайте бесплатный проект на supabase.com. В разделе SQL → New query вставьте схему из файла «СЮТ_БД_supabase.sql» и выполните её (Run). В Authentication → Users создайте пользователя admin@lensut.ru с паролем sut2026 — под ним панель входит в базу.</p>
-          <p>2. Скопируйте Project URL (меню слева Integrations → Data API, адрес вида https://xxxx.supabase.co) и публичный ключ Publishable key (sb_publishable_…, раздел API Keys; ранее он назывался anon) — вставьте их выше и нажмите «Сохранить и подключить». Важно: адрес лучше копировать через Ctrl+C, а не набирать вручную — одна лишняя или пропущенная буква даёт ошибку HTTP 401.</p>
-          <p>3. Чтобы база работала у всех посетителей сайта (например, на GitHub Pages), нажмите «Код для встраивания» и добавьте полученную строку в файл сайта перед подключением cloud.js, затем перезалейте файл на хостинг.</p>
-          <p>Пошаговая инструкция — в файле «ИНСТРУКЦИЯ_База_данных.txt».</p>
-        </div>
-      </div>
     </section>
 
   </main>
@@ -1764,6 +1755,12 @@ const SUT = (function () {
       }
       return false;
     },
+    startSession: function (user) {
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ user: user, ts: Date.now() }));
+      const data = load();
+      addLog(data, 'Выполнен вход в панель');
+      save(data);
+    },
     logout: function () {
       localStorage.removeItem(AUTH_KEY);
     },
@@ -1893,7 +1890,7 @@ SUT.cloud = (function () {
       return r.text().then(function (t) {
         let json = null;
         try { json = t ? JSON.parse(t) : null; } catch (e) { json = null; }
-        return { ok: r.ok, status: r.status, json: json, text: t };
+        return { ok: r.ok, status: r.status, json: json, text: t, endpoint: url, method: opts.method || 'GET' };
       });
     }).catch(function (e) {
       return { ok: false, status: 0, json: null, text: '', err: (e && e.message) || 'сеть недоступна' };
@@ -1923,7 +1920,7 @@ SUT.cloud = (function () {
   }
   function sbInsertHeaders() {
     const h = sbHeaders(true);
-    h['Prefer'] = 'return=representation';
+    h['Prefer'] = state.authed ? 'return=representation' : 'return=minimal';
     return h;
   }
 
@@ -1970,9 +1967,11 @@ SUT.cloud = (function () {
     }
     clearSession();
     const detail = r.json && (r.json.msg || r.json.message || r.json.error_description || r.json.error);
-    state.error = 'БД: вход в Supabase не выполнен (HTTP ' + (r.status || 'нет связи') +
-      ')' + (detail ? ': ' + detail : '. Проверьте пароль пользователя ' + email +
-      ' в Supabase Authentication → Users.');
+    state.error = 'ОШИБКА ВХОДА SUPABASE для ' + email +
+      ': HTTP ' + (r.status || '0') +
+      (detail ? ' — ' + detail : (r.err ? ' — ' + r.err : ' — сервер не вернул описание ошибки')) +
+      '. Проверьте пароль этого пользователя в Authentication → Users; пароль локальной демо-панели сам по себе не является паролем Supabase.';
+    state.status = 'error';
     emit('status');
     return false;
   }
@@ -2041,7 +2040,9 @@ SUT.cloud = (function () {
   }
 
   /* --- полная замена таблицы: upsert + удаление отсутствующих --- */
-  async function sbReplace(table, pk, rows, numericPk) {
+  async function sbReplace(table, pk, rows, numericPk, prev) {
+    const known = {};
+    JSON.parse(prev || '[]').forEach(function (x) { known[x.id] = 1; });
     if (rows.length) {
       const up = await api(cfg.url + '/rest/v1/' + table + '?on_conflict=' + pk, {
         method: 'POST', headers: sbUpsertHeaders(), body: JSON.stringify(rows)
@@ -2055,10 +2056,10 @@ SUT.cloud = (function () {
     const keep = {};
     rows.forEach(function (r) { keep[r[pk]] = 1; });
     const missing = (list.json || []).map(function (x) { return x[pk]; })
-      .filter(function (id) { return !keep[id]; });
+      .filter(function (id) { return !keep[id] && known[id]; });
     if (!missing.length) return { ok: true };
-    const q = missing.map(function (id) { return numericPk ? String(id) : "'" + id + "'"; }).join(',');
-    return api(cfg.url + '/rest/v1/' + table + '?' + pk + '=in.(' + q + ')', {
+    const q = missing.map(function (id) { return numericPk ? String(id) : '"' + id + '"'; }).join(',');
+    return api(cfg.url + '/rest/v1/' + table + '?' + pk + '=in.(' + encodeURIComponent(q) + ')', {
       method: 'DELETE', headers: sbHeaders(true)
     });
   }
@@ -2169,25 +2170,27 @@ SUT.cloud = (function () {
   async function sbPush() {
     // Запись разрешена только после отдельной успешной авторизации Supabase Auth.
     if (!state.authed || !sessionFresh() || !sessionToken()) {
-      setError('Выгрузка не выполнена: нет активной сессии Supabase. Выйдите из панели и войдите снова; пароль администратора сайта должен совпадать с паролем admin@lensut.ru в Supabase Auth.');
-      return false;
+      if (!state.error) {
+        setError('Выгрузка не выполнена: нет активной сессии Supabase. Сначала войдите в админ-панель ещё раз. Если вход в Supabase не удался, выше должна отображаться отдельная ошибка авторизации.');
+      }
+      return Promise.resolve(false);
     }
     const data = SUT.load();
     const jobs = [];
     const changed = function (key, arr) { return JSON.stringify(arr) !== lastPushed[key]; };
 
     if (changed('schedule', data.schedule)) {
-      jobs.push(sbReplace('schedule', 'id', data.schedule.map(lesToRow), false));
+      jobs.push(sbReplace('schedule', 'id', data.schedule.map(lesToRow), false, lastPushed.schedule));
     }
     if (changed('news', data.news)) {
-      jobs.push(sbReplace('news', 'id', data.news.map(newsToRow), false));
+      jobs.push(sbReplace('news', 'id', data.news.map(newsToRow), false, lastPushed.news));
     }
     if (changed('applications', data.applications)) {
       jobs.push(sbReplace('applications', 'id',
-        data.applications.map(appToRow), true));
+        data.applications.map(appToRow), true, lastPushed.applications));
     }
     if (changed('oplog', data.log)) {
-      jobs.push(sbReplace('oplog', 'id', data.log.map(logToRow), false));
+      jobs.push(sbReplace('oplog', 'id', data.log.map(logToRow), false, lastPushed.oplog));
     }
     /* meta выгружаем всегда: счётчики и версия данных */
     const meta = metaToRow(data);
@@ -2199,8 +2202,12 @@ SUT.cloud = (function () {
     const res = await Promise.all(jobs);
     const bad = res.filter(function (r) { return r && !r.ok; })[0];
     if (bad) {
+      const serverMessage = bad.json && (bad.json.message || bad.json.msg || bad.json.error || bad.json.hint);
+      const endpointPath = bad.endpoint ? String(bad.endpoint).replace(cfg.url, '') : '(адрес запроса неизвестен)';
       setError('Выгрузка не выполнена: HTTP ' + bad.status +
-        (bad.status === 401 || bad.status === 403 ? ' (нет прав: выполните вход в панель)' : ''));
+        ' · запрос: ' + endpointPath +
+        (serverMessage ? ' · ответ Supabase: ' + String(serverMessage).slice(0, 450) :
+          (bad.text ? ' · ответ сервера: ' + String(bad.text).slice(0, 450) : '')));
       return false;
     }
     /* выравниваем счётчик автоинкремента заявок после загрузки явных id */
@@ -2223,6 +2230,7 @@ SUT.cloud = (function () {
     const r = await api(cfg.url + '/rest/v1/applications', {
       method: 'POST', headers: sbInsertHeaders(), body: JSON.stringify(row)
     });
+    if (r.ok && !state.authed) return true;
     if (r.ok && Array.isArray(r.json) && r.json[0] && r.json[0].id != null) {
       /* БД назначила свой id — обновляем локальную копию */
       const data = SUT.load();
@@ -2440,6 +2448,7 @@ SUT.cloud = (function () {
     connect: connect,
     disconnect: disconnect,
     adminSignedIn: adminSignedIn,
+    signOut: function () { clearTimeout(pushTimer); clearSession(); },
     appAdded: appAdded,
     statusInfo: statusInfo,
     getConfig: getConfig,
@@ -2732,32 +2741,33 @@ SUT.cloud = (function () {
     e.preventDefault();
     const login = $('l_user').value.trim();
     const pass = $('l_pass').value;
-    const ok = SUT.login(login, pass);
-    if (!ok) {
+    const fail = function (msg) {
+      if (msg) $('loginError').textContent = msg;
       $('loginError').classList.add('visible');
-      return;
-    }
-    $('loginError').classList.remove('visible');
-    $('l_pass').value = '';
-    showAdmin(SUT.currentUser());
-    /* Локальный вход и Supabase Auth — разные проверки. Дожидаемся второй
-       и показываем её результат, чтобы администратор видел реальную причину. */
-    if (SUT.cloud) {
-      SUT.cloud.adminSignedIn(login, pass).then(function (cloudOk) {
+    };
+    const enter = function () {
+      $('loginError').classList.remove('visible');
+      $('l_pass').value = '';
+      showAdmin(SUT.currentUser());
+    };
+    const info = SUT.cloud && SUT.cloud.statusInfo();
+    if (info && info.configured && info.provider === 'supabase') {
+      SUT.cloud.adminSignedIn(login, pass).then(function () {
         const st = SUT.cloud.statusInfo();
-        if (!cloudOk && st.error) {
-          dbMsg(st.error, true);
-          renderDbStatus();
-        } else if (cloudOk) {
-          dbMsg('Вход в облачную базу выполнен. Можно загружать и выгружать данные.');
-          renderDbStatus();
-        }
+        if (!st.authed) return fail(st.error);
+        SUT.startSession(login.split('@')[0] === 'admin' ? 'admin' : 'methodist');
+        enter();
       });
+    } else if (SUT.login(login, pass)) {
+      enter();
+    } else {
+      fail();
     }
   });
 
   $('m-logout').addEventListener('click', function () {
     SUT.logout();
+    if (SUT.cloud) SUT.cloud.signOut();
     showLogin();
   });
 
@@ -3127,7 +3137,7 @@ SUT.cloud = (function () {
     SUT.cloud.connect(Object.assign({ enabled: true }, patch)).then(function (ok) {
       const st = SUT.cloud.statusInfo();
       if (ok) {
-        dbMsg('База данных подключена' + (st.authed ? ', выполнен полный доступ' : '. Для полного доступа перезайдите в панель (admin / sut2026)'));
+        dbMsg('База данных подключена' + (st.authed ? ', выполнен полный доступ' : '. Для полного доступа перезайдите в панель'));
       } else {
         dbMsg(st.error || 'Подключить не удалось', true);
       }
