@@ -1422,7 +1422,7 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
         <div class="panel-head"><h3>Как подключить базу данных</h3></div>
         <div class="db-hint">
           <p>1. Создайте бесплатный проект на supabase.com. В разделе SQL → New query вставьте схему из файла «СЮТ_БД_supabase.sql» и выполните её (Run). В Authentication → Users создайте пользователя admin@lensut.ru с паролем sut2026 — под ним панель входит в базу.</p>
-          <p>2. В Settings → API скопируйте адрес проекта и anon-ключ, вставьте их выше и нажмите «Сохранить и подключить».</p>
+          <p>2. Скопируйте Project URL (меню слева Integrations → Data API, адрес вида https://xxxx.supabase.co) и публичный ключ Publishable key (sb_publishable_…, раздел API Keys; ранее он назывался anon) — вставьте их выше и нажмите «Сохранить и подключить».</p>
           <p>3. Чтобы база работала у всех посетителей сайта (например, на GitHub Pages), нажмите «Код для встраивания» и добавьте полученную строку в файл сайта перед подключением cloud.js, затем перезалейте файл на хостинг.</p>
           <p>Пошаговая инструкция — в файле «ИНСТРУКЦИЯ_База_данных.txt».</p>
         </div>
@@ -1447,6 +1447,26 @@ section[id], div[id="contacts"] { scroll-margin-top: 74px; }
 <div class="toast" id="toast"></div>
 </div>
 
+<script>
+/* ============================================================
+   cloud-default.js — настройки облачной базы, вшитые в файл сайта.
+   Благодаря им база подключается автоматически у ВСЕХ посетителей
+   сайта (GitHub Pages и любые статические хостинги), а не только
+   в браузере администратора.
+
+   Значения ниже — ПУБЛИЧНЫЕ (Project URL и Publishable key):
+   они рассчитаны на показ посетителям, доступ к данным
+   ограничивают правила RLS в Supabase.
+   ============================================================ */
+
+window.SUT_CLOUD_DEFAULT = window.SUT_CLOUD_DEFAULT || {
+  enabled: true,
+  provider: 'supabase',
+  url: 'https://bzkyugxskbbmqfhaifv.supabase.co',
+  key: 'sb_publishable_WrL2cxAgreGWhX8gSDh2hw_kZcXDBmV'
+};
+
+</script>
 <script>
 /* ============================================================
    store.js — слой данных сайта СЮТ (localStorage, демо-режим)
@@ -2249,7 +2269,13 @@ SUT.cloud = (function () {
 
   function connect(patch) {
     cfg = Object.assign({}, cfg, patch || {});
-    if (cfg.provider === 'supabase') cfg.url = String(cfg.url || '').trim().replace(/\/+$/, '');
+    if (cfg.provider === 'supabase') {
+      /* частая ошибка — вставляют адрес вместе с /rest/v1: убираем её автоматически */
+      cfg.url = String(cfg.url || '').trim()
+        .replace(/\/+$/, '')
+        .replace(/\/rest\/v1\/?$/i, '')
+        .replace(/\/+$/, '');
+    }
     saveCfg();
     state.status = 'off';
     state.error = '';
@@ -2262,7 +2288,12 @@ SUT.cloud = (function () {
       ping = jbPull();
     } else {
       ping = api(cfg.url + '/rest/v1/news?select=id&limit=1', { headers: sbHeaders(false) }).then(function (r) {
-        if (!r.ok) { setError('Supabase: адрес или anon-ключ не приняты (HTTP ' + r.status + ')'); return false; }
+        if (!r.ok) {
+          setError(r.status === 404
+            ? 'Supabase: адрес проекта неверен (HTTP 404). Нужен адрес вида https://xxxx.supabase.co — без /rest/v1 на конце'
+            : 'Supabase: адрес или ключ не приняты (HTTP ' + r.status + ')');
+          return false;
+        }
         return restoreAndPull();
       });
     }
